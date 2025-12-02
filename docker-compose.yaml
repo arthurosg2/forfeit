@@ -2,16 +2,49 @@ services:
   plataform:
     build:
       context: .
-      dockerfile: .docker/dockerFile
+      dockerfile: ./.docker/plataform/dockerFile
     container_name: forfeit_webpla_next.js
     ports:
-      - "80:3000"
+      - "8080:3000"
     volumes:
       - .:/forfeit_webpla_next.js
     env_file:
       - .env
+    depends_on:
+      mysql:
+        condition: service_healthy
+    command: >
+      sh -c "npm install &&
+             npx prisma db push --force-reset &&
+             npm run dev"
     networks:
-      - plataform-network
+      - forfeit-network
+
+  mysql:
+    build:
+      context: .
+      dockerfile: ./.docker/mysql/dockerFile
+    container_name: forfeit-mysql
+    restart: always
+    ports:
+      - "3006:3306"
+    environment:
+      MYSQL_ROOT_PASSWORD: forfeit
+      MYSQL_DATABASE: forfeit
+    volumes:
+      - mysql_data:/var/lib/mysql
+    networks:
+      - forfeit-network
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 5s
+      retries: 10
+      timeout: 3s
+
 networks:
-  plataform-network:
+  forfeit-network:
+    name: forfeit-network
     driver: bridge
+
+volumes:
+  mysql_data:
