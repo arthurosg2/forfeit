@@ -1,7 +1,7 @@
-import {PrismaClient} from '@/generated/prisma/client';
+import { PrismaClient } from '@/generated/prisma/client';
 import { decrypt } from '@/lib/session';
-import { cookies } from "next/headers";
 import crypto from "crypto";
+import { cookies } from "next/headers";
 
 const prisma = new PrismaClient();
 
@@ -93,6 +93,145 @@ export async function signIn(type: string, { email, password }: { email: string,
     console.log(session);
     return {sessionId: session.sessionId, userId: session.userId, expiry: session.expiresAt};
   }catch (error) {
+    throw error;
+  }
+}
+
+// token create to password change
+export async function tokenCPC(email : string): Promise<string> {
+
+  const token = crypto.randomBytes(64).toString("hex");
+  const tokenHashed = crypto.createHash("sha256").update(token).digest("hex");
+
+  await prisma.usersPasswordChange.create({
+    data: {
+      token: tokenHashed,
+      expiresAt: new Date(Date.now() + 1000 * 60 * 60 * 24), // 24 horas
+      user: {
+        connect: { email } 
+      }
+    }
+  });
+
+  return token
+
+}
+
+export async function recoverTokenCPC(tokenHashed: string): Promise<any> {
+  try {
+    const dataTokenCPC = await prisma.usersPasswordChange.findUnique({
+      where: { token: tokenHashed },
+      include: { user: true }
+    });
+
+    if (!dataTokenCPC) {
+      throw new Error('Invalid token.');
+    }
+    if (dataTokenCPC.usedAt) {
+      throw new Error('Token has already been used.');
+    }
+    if (dataTokenCPC.expiresAt < new Date()) {
+      throw new Error('Token has expired.');
+    }
+
+    return dataTokenCPC;
+  } catch (error) {
+    throw error;
+  }
+}
+
+export async function updatePasswordAndTokenCPC(dataTokenCPC: any, passwordToUpdate: string): Promise<boolean> {
+  try {
+
+    await prisma.users.update({
+      where: { userId: dataTokenCPC.userId },
+      data: { password: passwordToUpdate }
+    });
+
+    await prisma.usersPasswordChange.update({
+      where: { ChangeId: dataTokenCPC.ChangeId },
+      data: { usedAt: new Date() }
+    });
+
+    return true;
+  } catch (error) {
+    throw error;
+  }
+}
+
+// token create to verify email
+export async function tokenCVE(email : string): Promise<string> {
+
+  const token = crypto.randomBytes(64).toString("hex");
+  const tokenHashed = crypto.createHash("sha256").update(token).digest("hex");
+
+  await prisma.usersEmailVerifications.create({
+    data: {
+      token: tokenHashed,
+      expiresAt: new Date(Date.now() + 1000 * 60 * 60 * 24), // 24 horas
+      user: {
+        connect: { email } 
+      }
+    }
+  });
+
+  return token
+
+}
+
+export async function recoverTokenCVE(tokenHashed: string): Promise<any> {
+  try {
+    const dataTokenCVE = await prisma.usersEmailVerifications.findUnique({
+      where: { token: tokenHashed },
+      include: { user: true }
+    });
+
+    if (!dataTokenCVE) {
+      throw new Error('Invalid token.');
+    }
+    if (dataTokenCVE.usedAt) {
+      throw new Error('Token has already been used.');
+    }
+    if (dataTokenCVE.expiresAt < new Date()) {
+      throw new Error('Token has expired.');
+    }
+
+    return dataTokenCVE;
+  } catch (error) {
+    throw error;
+  }
+}
+
+export async function updatePasswordAndTokenCVE(dataTokenCVE: any): Promise<boolean> {
+  try {
+    await prisma.users.update({
+      where: { userId: dataTokenCVE.userId },
+      data: { isVerified: true }
+    });
+
+    await prisma.usersEmailVerifications.update({
+      where: { verificationId: dataTokenCVE.verificationId },
+      data: { usedAt: new Date() },
+    });
+
+    return true;
+  } catch (error) {
+    throw error;
+  }
+}
+
+export async function createSessionWithoutPassword(userId: number) {
+  try {
+    const session = await prisma.userSessions.create({
+      data: {
+        userId: userId,
+        createdAt: new Date(),
+        expiresAt: new Date(Date.now() + 1000 * 60 * 60 * 24 * 7) // 7 dias
+      }
+    });
+    
+    return session
+  } catch (error) {
     throw error;
   }
 }
