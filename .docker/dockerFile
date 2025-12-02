@@ -1,0 +1,10 @@
+FROM node:20.19.5-alpine
+
+WORKDIR /forfeit_webpla_next.js
+
+COPY . /forfeit_webpla_next.js/
+
+RUN npm install
+
+CMD ["npm", "run", "dev"]
+

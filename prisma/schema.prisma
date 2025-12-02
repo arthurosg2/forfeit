@@ -1,0 +1,86 @@
+generator client {
+  provider = "prisma-client-js"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model Users {
+  userId                Int      @id @unique(map: "Id_UNIQUE") @default(autoincrement())
+  email                 String   @unique(map: "email_UNIQUE") @db.VarChar(45)
+  password              String   @db.VarChar(256)
+  userName              String   @db.VarChar(45)
+  fullName              String   @db.VarChar(100)
+  age                   Int
+  cpf                   String   @unique(map: "cpf_UNIQUE") @db.VarChar(20)
+  phone                 String   @db.VarChar(20)
+  createdAt             DateTime @default(now())
+  isVerified            Boolean  @default(false)
+  isBanned              Boolean  @default(false)
+  sessions              UserSessions[]
+  steamConnection       SteamConnections[]
+  emailVerifications    UsersEmailVerifications[]
+  passwordChanges       UsersPasswordChange[]     
+}
+
+model UsersEmailVerifications {
+  verificationId             BigInt    @id @default(autoincrement())
+  userId        Int
+  token         String        @unique @db.VarChar(255)
+  expiresAt     DateTime
+  usedAt        DateTime?
+  createdAt     DateTime      @default(now())
+  user          Users     @relation(fields: [userId], references: [userId])
+}
+
+model UsersPasswordChange {
+  ChangeId          BigInt   @id @default(autoincrement())
+  userId      Int
+  token       String   @unique @db.VarChar(255) // hash SHA-256
+  expiresAt   DateTime
+  usedAt      DateTime?
+  createdAt   DateTime @default(now())
+
+  user        Users    @relation(fields: [userId], references: [userId])
+}
+
+model SteamConnections {
+  steamId               String   @id
+  personaName           String
+  realName              String
+  profileUrl            String
+  avatarSmall           String
+  avatarMedium          String
+  avatarFull            String
+  openId                String   @unique
+  timeLastLogoff        Int
+  timeCreated           Int
+  userId                Int
+  isBanned              Boolean  @default(false)
+  user                  Users    @relation(fields: [userId], references: [userId])
+  bansAccount           SteamBansAccount?
+
+}
+
+model SteamBansAccount {
+  steamId               String   @id
+  communityBanned       Boolean
+  vacBanned             Boolean
+  numberOfVACBans       Int
+  daysSinceLastBan      Int
+  numberOfGameBans      Int
+  economyBan            String
+  Connection            SteamConnections    @relation(fields: [steamId], references: [steamId])
+}
+
+model UserSessions {
+  sessionId        String   @id @default(uuid())
+  userId           Int
+  createdAt        DateTime @default(now())
+  expiresAt        DateTime
+  user             Users    @relation(fields: [userId], references: [userId])
+}
+
