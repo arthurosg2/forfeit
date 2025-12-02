@@ -3,6 +3,9 @@ import { encrypt } from '@/lib/session';
 import crypto from "crypto";
 import { cookies } from "next/headers";
 import { NextRequest, NextResponse } from "next/server";
+import { recoverTokenCVE } from "@/lib/dataAccessLayer";
+import { updatePasswordAndTokenCVE, createSessionWithoutPassword } from '@/lib/dataAccessLayer';
+
 
 const prisma = new PrismaClient();
 
@@ -16,49 +19,21 @@ export async function GET(req: NextRequest) {
     }
     
     const tokenHashed = crypto.createHash("sha256").update(token).digest("hex");
-    console.log('Verifying token:', token);
-    console.log(tokenHashed);
 
-    const verification = await prisma.usersEmailVerifications.findUnique({
-      where: { token: tokenHashed },
-      include: { user: true }
-    });
+    const dataTokenCVE = await recoverTokenCVE(tokenHashed);
     
-    if (!verification) {
-      return NextResponse.redirect(`${req.nextUrl.origin}/signIn?error=token_invalid`, { status: 303 });
-    }
-    if (verification.usedAt) {
-      return NextResponse.redirect(`${req.nextUrl.origin}/signIn?error=token_already_used`, { status: 303 });
-    }
-    if (verification.expiresAt < new Date()) {
-      return NextResponse.redirect(`${req.nextUrl.origin}/signIn?error=token_expired`, { status: 303 });
+
+    if (!await updatePasswordAndTokenCVE(dataTokenCVE)) {
+      return NextResponse.json({ error: 'Failed to verify email.' }, { status: 500 });
     }
 
-    await prisma.users.update({
-      where: { userId: verification.userId },
-      data: { isVerified: true }
-    });
-
-    await prisma.usersEmailVerifications.update({
-      where: { verificationId: verification.verificationId },
-      data: { usedAt: new Date() },
-    });
-
-
-    // Cria a sessão diretamente (sem precisar da senha)
-    const session = await prisma.userSessions.create({
-      data: {
-        userId: verification.user.userId,
-        createdAt: new Date(),
-        expiresAt: new Date(Date.now() + 1000 * 60 * 60 * 24 * 7) // 7 dias
-      }
-    });
+    const session = await createSessionWithoutPassword(dataTokenCVE.user.userId);
 
     // Encripta e salva a sessão no cookie
     const cookieStore = await cookies();
     const encryptedSession = await encrypt({ 
       sessionId: session.sessionId.toString(), 
-      email: verification.user.email, 
+      email: dataTokenCVE.user.email, 
       userId: session.userId, 
       expiresAt: session.expiresAt 
     });
@@ -67,7 +42,7 @@ export async function GET(req: NextRequest) {
       httpOnly: true,
       secure: process.env.NODE_ENV === 'production',
       sameSite: 'lax',
-      maxAge: 60 * 60 * 24 * 7 // 7 dias
+      maxAge: Math.floor((session.expiresAt.getTime() - new Date().getTime()) / 1000),
     });
 
     // Redireciona para o dashboard já autenticado
