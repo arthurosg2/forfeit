@@ -4,7 +4,7 @@ import { Resend } from "resend";
 import { tokenCVE } from "@/lib/dataAccessLayer";
 
 const resend = new Resend(process.env.RESEND_API_KEY);
-
+console.log('Resend API Key:', process.env.RESEND_API_KEY);
 export async function POST(req: NextRequest) {
   try {
     const { email } = await req.json();
