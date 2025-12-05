@@ -19,13 +19,15 @@ export async function depositUserWallet(amount: string) {
         } 
 
         const wallet = await prisma.usersWallet.findUnique({
-            where: { id: userId, is_locked: false }
+            where: { id: userId }
         });
 
         if (!wallet) {
-            throw new Error('Wallet is locked');
+            throw new Error('Carteira não encontrada');
         }
-
+        if (wallet.is_locked) {
+            throw new Error('Carteira bloqueada');
+        }
 
         const walletDeposit = await prisma.walletDeposit.create({
             data: {
@@ -57,29 +59,14 @@ export async function depositUserWallet(amount: string) {
 
             const newBalance = wallet.balance.add(deposit.amount)
 
-            await tx.walletTransaction.create({
-                data: {
-                    type: 'deposit',
-                    amount: deposit.amount,
-                    balanceBefore: wallet.balance,
-                    balanceAfter: newBalance,
-                    referenceId: walletDeposit.id,
-                    referenceType: 'deposit',
-                    metadata: deposit.metadata,
-                    wallet: {
-                        connect: { id: wallet.id }
-                    }
-                }
-            });
             
-
             await tx.walletDeposit.update({
                 where: { id: walletDeposit.id },
                 data: { 
                     status: 'completed',
                 }
             });
-
+            
             await tx.usersWallet.update({
                 where: { 
                     id: wallet.id,
@@ -91,6 +78,22 @@ export async function depositUserWallet(amount: string) {
                     version: { increment: 1 }
                 }
             });
+            
+            await tx.walletTransaction.create({
+                data: {
+                    type: 'deposit',
+                    amount: deposit.amount,
+                    balanceBefore: wallet.balance,
+                    balanceAfter: newBalance,
+                    referenceId: walletDeposit.id,
+                    referenceType: 'deposit',
+                    metadata: deposit.metadata,
+                    wallet: {   
+                        connect: { id: wallet.id }
+                    }
+                }
+            });
+            
         }, { 
             timeout: 20000,  
             maxWait: 5000,   

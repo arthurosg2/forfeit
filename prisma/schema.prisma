@@ -102,7 +102,7 @@ enum WithdrawalStatus {
   pending
   approved
   rejected
-  paid
+  completed
 }
 
 model WalletTransaction {
@@ -122,7 +122,7 @@ model WalletTransaction {
 
 enum TransactionType {
   deposit
-  withdraw
+  withdrawal
   bet_debit
   bet_win
   bonus

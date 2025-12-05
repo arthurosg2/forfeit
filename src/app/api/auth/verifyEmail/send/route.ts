@@ -13,7 +13,7 @@ export async function POST(req: NextRequest) {
 
     const { data, error } = await resend.emails.send({
       from: 'Acme <onboarding@resend.dev>',
-      to: [email],
+      to: ['uriel.andrade@autopapo.com.br'],
       subject: 'verifique seu e-mail',
       html: EmailTemplate(`${req.nextUrl.origin}/api/auth/verifyEmail/verify?token=${tokenCVEValue}`),
     });
