@@ -45,18 +45,36 @@ export async function SignUp(email: string, password: string, username: string, 
         const passwordHashed = crypto.pbkdf2Sync(password, salt, 100000, 64, 'sha512').toString('hex');
         const passwordToStore = `${salt}:${passwordHashed}`;
 
-        return await prisma.users.create({
-            data: {
-                email,
-                password: passwordToStore,
-                userName: username,
-                fullName,
-                age,
-                cpf,
-                phone,
-                createdAt: new Date(),
-            }
+        return await prisma.$transaction(async (tx) => {
+          const user = await tx.users.create({
+                  data: {
+                      email,
+                      password: passwordToStore,
+                      userName: username,
+                      fullName,
+                      age,
+                      cpf,
+                      phone,
+                      createdAt: new Date(),
+                  }
+              });
+
+          await tx.usersWallet.create({
+              data: {
+                  balance: '0.00',
+                  currency: 'BRL',
+                  createdAt: new Date(),
+                  updatedAt: new Date(),
+                  version: 1,
+                  is_locked: false,
+                  user: {
+                      connect: { email }
+                  }
+              }
+          });
+          return user;
         });
+
     } catch (error) {
         throw error;
     }
@@ -85,7 +103,7 @@ export async function signIn(type: string, { email, password }: { email: string,
 
     const session = await prisma.userSessions.create({
       data: {
-        userId: user.userId,
+        userId: user.id,
         createdAt: new Date(),
         expiresAt: new Date(Date.now() + 1000 * 60 * 60 * 24 * 7) // 7 days
       }
@@ -144,7 +162,7 @@ export async function updatePasswordAndTokenCPC(dataTokenCPC: any, passwordToUpd
   try {
 
     await prisma.users.update({
-      where: { userId: dataTokenCPC.userId },
+      where: { id: dataTokenCPC.userId },
       data: { password: passwordToUpdate }
     });
 
@@ -161,22 +179,24 @@ export async function updatePasswordAndTokenCPC(dataTokenCPC: any, passwordToUpd
 
 // token create to verify email
 export async function tokenCVE(email : string): Promise<string> {
+  try {
+    const token = crypto.randomBytes(64).toString("hex");
+    const tokenHashed = crypto.createHash("sha256").update(token).digest("hex");
 
-  const token = crypto.randomBytes(64).toString("hex");
-  const tokenHashed = crypto.createHash("sha256").update(token).digest("hex");
-
-  await prisma.usersEmailVerifications.create({
-    data: {
-      token: tokenHashed,
-      expiresAt: new Date(Date.now() + 1000 * 60 * 60 * 24), // 24 horas
-      user: {
-        connect: { email } 
+    await prisma.usersEmailVerifications.create({
+      data: {
+        token: tokenHashed,
+        expiresAt: new Date(Date.now() + 1000 * 60 * 60 * 24), // 24 horas
+        user: {
+          connect: { email } 
+        }
       }
-    }
-  });
-
-  return token
-
+    });
+    
+    return token
+  } catch (error) {
+    throw error;
+  }
 }
 
 export async function recoverTokenCVE(tokenHashed: string): Promise<any> {
@@ -205,7 +225,7 @@ export async function recoverTokenCVE(tokenHashed: string): Promise<any> {
 export async function updatePasswordAndTokenCVE(dataTokenCVE: any): Promise<boolean> {
   try {
     await prisma.users.update({
-      where: { userId: dataTokenCVE.userId },
+      where: { id: dataTokenCVE.userId },
       data: { isVerified: true }
     });
 

@@ -21,13 +21,13 @@ export async function GET(req: NextRequest) {
     const tokenHashed = crypto.createHash("sha256").update(token).digest("hex");
 
     const dataTokenCVE = await recoverTokenCVE(tokenHashed);
-    
+    console.log('Data Token CVE:', dataTokenCVE);
 
     if (!await updatePasswordAndTokenCVE(dataTokenCVE)) {
       return NextResponse.json({ error: 'Failed to verify email.' }, { status: 500 });
     }
 
-    const session = await createSessionWithoutPassword(dataTokenCVE.user.userId);
+    const session = await createSessionWithoutPassword(dataTokenCVE.user.id);
 
     // Encripta e salva a sessão no cookie
     const cookieStore = await cookies();

@@ -53,6 +53,7 @@ export async function POST(req: NextRequest) {
           return NextResponse.json({ error: 'Esse usuário já existe!' }, { status: 400 });
         }
         logger.error(error);
+        console.log('Error during sign up:', error);
         return NextResponse.json({ error: error.message || 'Internal Server Error' }, { status: 500 });
     }
 

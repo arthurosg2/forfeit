@@ -9,7 +9,7 @@ datasource db {
 }
 
 model Users {
-  userId                Int      @id @unique(map: "Id_UNIQUE") @default(autoincrement())
+  id                    Int      @id @unique(map: "Id_UNIQUE") @default(autoincrement())
   email                 String   @unique(map: "email_UNIQUE") @db.VarChar(45)
   password              String   @db.VarChar(256)
   userName              String   @db.VarChar(45)
@@ -23,7 +23,8 @@ model Users {
   sessions              UserSessions[]
   steamConnection       SteamConnections[]
   emailVerifications    UsersEmailVerifications[]
-  passwordChanges       UsersPasswordChange[]     
+  passwordChanges       UsersPasswordChange[] 
+  wallet                UsersWallet?
 }
 
 model UsersEmailVerifications {
@@ -33,7 +34,7 @@ model UsersEmailVerifications {
   expiresAt     DateTime
   usedAt        DateTime?
   createdAt     DateTime      @default(now())
-  user          Users     @relation(fields: [userId], references: [userId])
+  user          Users         @relation(fields: [userId], references: [id])
 }
 
 model UsersPasswordChange {
@@ -43,12 +44,93 @@ model UsersPasswordChange {
   expiresAt   DateTime
   usedAt      DateTime?
   createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  user        Users    @relation(fields: [userId], references: [id])
+}
 
-  user        Users    @relation(fields: [userId], references: [userId])
+model UsersWallet {
+  id   BigInt   @id @default(autoincrement())
+  userId     Int      @unique
+  balance    Decimal  @db.Decimal(18, 2) @default(0.00)
+  currency   String   @db.VarChar(10)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime
+  version    Int      @default(1)
+  is_locked  Boolean  @default(false)
+
+  user          Users                @relation(fields: [userId], references: [id], onDelete: Cascade)
+  deposits      WalletDeposit[]
+  withdrawals   WalletWithdrawal[]
+  transactions  WalletTransaction[]
+}
+
+model WalletDeposit {
+  id              BigInt   @id @default(autoincrement())
+  walletId        BigInt
+  amount          Decimal  @db.Decimal(18, 2)
+  status          DepositStatus @default(pending)
+  provider        String?  @db.VarChar(50)
+  transactionCode String?  @db.VarChar(100)
+  metadata        Json?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  wallet          UsersWallet @relation(fields: [walletId], references: [id], onDelete: Cascade)
+}
+
+enum DepositStatus {
+  pending
+  completed
+  failed
+}
+
+model WalletWithdrawal {
+  id              BigInt   @id @default(autoincrement())
+  walletId        BigInt
+  amount          Decimal  @db.Decimal(18, 2)
+  status          WithdrawalStatus @default(pending)
+  provider        String?  @db.VarChar(50)
+  transactionCode String?  @db.VarChar(100)
+  metadata        Json?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  wallet          UsersWallet @relation(fields: [walletId], references: [id], onDelete: Cascade)
+}
+
+enum WithdrawalStatus {
+  pending
+  approved
+  rejected
+  completed
+}
+
+model WalletTransaction {
+  id            BigInt             @id @default(autoincrement())
+  walletId      BigInt
+  type          TransactionType
+  amount        Decimal            @db.Decimal(18, 2)
+  balanceBefore Decimal            @db.Decimal(18, 2)
+  balanceAfter  Decimal            @db.Decimal(18, 2)
+  referenceId   BigInt?
+  referenceType String?            @db.VarChar(50)
+  metadata      Json?
+  createdAt     DateTime           @default(now())
+
+  wallet        UsersWallet        @relation(fields: [walletId], references: [id], onDelete: Cascade)
+}
+
+enum TransactionType {
+  deposit
+  withdrawal
+  bet_debit
+  bet_win
+  bonus
+  adjustment
 }
 
 model SteamConnections {
-  steamId               String   @id
+  id                    String   @id
   personaName           String
   realName              String
   profileUrl            String
@@ -60,20 +142,21 @@ model SteamConnections {
   timeCreated           Int
   userId                Int
   isBanned              Boolean  @default(false)
-  user                  Users    @relation(fields: [userId], references: [userId])
+  user                  Users    @relation(fields: [userId], references: [id])
   bansAccount           SteamBansAccount?
 
 }
 
 model SteamBansAccount {
-  steamId               String   @id
+  id                    Int     @id
+  steamId               String   @unique
   communityBanned       Boolean
   vacBanned             Boolean
   numberOfVACBans       Int
   daysSinceLastBan      Int
   numberOfGameBans      Int
   economyBan            String
-  Connection            SteamConnections    @relation(fields: [steamId], references: [steamId])
+  Connection            SteamConnections    @relation(fields: [steamId], references: [id])
 }
 
 model UserSessions {
@@ -81,6 +164,6 @@ model UserSessions {
   userId           Int
   createdAt        DateTime @default(now())
   expiresAt        DateTime
-  user             Users    @relation(fields: [userId], references: [userId])
+  user             Users    @relation(fields: [userId], references: [id])
 }
 
