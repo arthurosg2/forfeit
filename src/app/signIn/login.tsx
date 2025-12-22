@@ -7,6 +7,7 @@ import Link from 'next/link'
 import type { UserLogin } from '@/types/users'
 import { useRouter } from 'next/navigation'
 import { useState } from 'react'
+import { login } from './action/login'
 
 export default function LoginPage() {
   const router = useRouter()
@@ -22,19 +23,12 @@ export default function LoginPage() {
     setIsSubmitting(true)
 
     try {
-      const response = await fetch('/api/auth/signIn', {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json'
-          },
-          body: JSON.stringify(values)
-        })
-      if (response.ok) {
+      const response = await login(values.email, values.password)
+      if (response.success) {
           router.push('/dashboard')
-        } else {
-          const data = await response.json()
-          setMessage(data.error)
-        }
+      } else {
+        setMessage(response.message || 'Erro desconhecido')
+      }
     }catch (error) {
       setMessage('Erro ao autenticar')
     }

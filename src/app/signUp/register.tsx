@@ -8,6 +8,7 @@ import { UserRegister} from '@/types/users'
 import { validateEmail, validatePassword, validateCPF, validatePhone, validateUsername, validateAge, formatCPF, formatPhone } from '@/utils/userRegisterValidate'
 import Header from '@/components/Header'
 import Footer from '@/components/Footer'
+import { register } from './actions/register'
 
 export default function RegisterPage() {
   const router = useRouter()
@@ -112,19 +113,12 @@ export default function RegisterPage() {
         acceptTerms: values.acceptTerms
       }
       try {
-        const response = await fetch('/api/auth/signUp', {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json'
-          },
-          body: JSON.stringify(payload)
-        })
+        const response = await register(payload.email, payload.password, payload.username, payload.fullName, payload.age, payload.cpf, payload.phone)
 
-        if (response.ok) {
+        if (response.success) {
           router.push(origin)
         } else {
-          const errorMsg = await response.text()
-          setMessage(errorMsg)
+          setMessage(response.message || 'Erro desconhecido')
         }
       } catch (error) {
         setMessage('Erro ao registrar usuário')

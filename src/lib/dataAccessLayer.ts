@@ -11,10 +11,7 @@ export async function verifySession() {
     const encryptedSession = cookieStore.get('sessionId')?.value;
     console.log('Encrypted session from cookie:', encryptedSession);
     if (!encryptedSession) {
-      console.log('No sessionId cookie found');
-        const error: any = new Error('No session.');
-        error.type = 'NoSession';
-        throw error;
+      return false
     }
 
     const sessionPayload = await decrypt(encryptedSession);
@@ -222,7 +219,7 @@ export async function recoverTokenCVE(tokenHashed: string): Promise<any> {
   }
 }
 
-export async function updatePasswordAndTokenCVE(dataTokenCVE: any): Promise<boolean> {
+export async function updateVerivyAndTokenCVE(dataTokenCVE: any): Promise<boolean> {
   try {
     await prisma.users.update({
       where: { id: dataTokenCVE.userId },

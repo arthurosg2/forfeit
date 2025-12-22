@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { request } from './actions/request';
 
 export default function ForgotPasswordPage() {
   const [email, setEmail] = useState('');
@@ -17,21 +18,13 @@ export default function ForgotPasswordPage() {
     setError('');
 
     try {
-      const response = await fetch('/api/auth/change-password/send', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({ email }),
-      });
+      const response = await request(email);
 
-      const data = await response.json();
-
-      if (response.ok) {
-        setMessage(data.message || 'Se o email existir, enviaremos um link de recuperação');
+      if (response.success) {
+        setMessage('Se o email existir, enviaremos um link de recuperação');
         setEmail('');
       } else {
-        setError(data.error || 'Erro ao enviar email');
+        setError(response.error || 'Erro ao enviar email');
       }
     } catch (err) {
       setError('Erro ao processar solicitação. Tente novamente.');

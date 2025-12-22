@@ -4,7 +4,9 @@ export async function proxy(req: NextRequest) {
 
   // const payload = await decrypt(session)
   const sessionId = req.cookies.get('sessionId')?.value;
-  console.log('sessionId:', sessionId);  
+  console.log('sessionId:', sessionId); 
+  // verificar se o cookie pode ser descriptografado e valido 
+  //Ele tem um formato válido (ex: userId)
   if (!sessionId) {
     return NextResponse.redirect(`${req.nextUrl.origin}/signIn`);
   }

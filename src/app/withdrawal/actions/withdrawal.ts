@@ -6,6 +6,7 @@ import crypto from "crypto";
 const prisma = new PrismaClient();
 
 export async function withdrawalUserWallet(amount: string) {
+    //review this here later add isverify session
     try{
         const userId = 1; 
 
@@ -57,10 +58,6 @@ export async function withdrawalUserWallet(amount: string) {
                 throw new Error('Failed to process withdrawal');
             }
 
-
-            const newBalance = wallet.balance.sub(withdrawal.amount)
-
-            
             await tx.walletWithdrawal.update({
                 where: { id: walletWithdrawal.id },
                 data: { 
@@ -75,17 +72,17 @@ export async function withdrawalUserWallet(amount: string) {
                     is_locked: false
                 },
                 data: { 
-                    balance: newBalance,
+                    balance: { decrement: withdrawal.amount },
                     version: { increment: 1 }
                 }
             });
             
-            await tx.walletTransaction.create({
+            await tx.walletTransactions.create({
                 data: {
                     type: 'withdrawal',
-                    amount: withdrawal.amount,
+                    amount: -withdrawal.amount,
                     balanceBefore: wallet.balance,
-                    balanceAfter: newBalance,
+                    balanceAfter: wallet.balance.sub(withdrawal.amount),
                     referenceId: walletWithdrawal.id,
                     referenceType: 'withdrawal',
                     metadata: withdrawal.metadata,

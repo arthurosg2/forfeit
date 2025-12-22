@@ -78,7 +78,7 @@ export default function CounterStrike2Page() {
 
           {/* Content */}
           {activeTab === 'connect' && (
-            <button onClick={handleLogout}>conectar</button>
+            <button onClick={connectSteamAccount}>conectar</button>
           )}
 
           {/* {activeTab === 'bet' && player && (

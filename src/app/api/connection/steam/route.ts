@@ -1,7 +1,7 @@
 import { PrismaClient } from '@/generated/prisma/client';
 import { NextRequest, NextResponse } from 'next/server';
 import { saveSteamConnection } from './model/db';
-
+import { decrypt } from '@/lib/session';
 const prisma = new PrismaClient();
 
 export async function GET(req: NextRequest) {
@@ -23,9 +23,9 @@ export async function GET(req: NextRequest) {
         console.log('Steam OpenID:', openId);
         console.log('Session ID:', sessionId);
         
-
-
-        await saveSteamConnection(sessionId!, openId!, dataSummaries!, dataBans!);
+        const decryptedSession = await decrypt(sessionId);
+        
+        await saveSteamConnection(decryptedSession!.userId, openId!, dataSummaries!, dataBans!);
 
         return NextResponse.redirect(`${req.nextUrl.origin}/dashboard`);
 

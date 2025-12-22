@@ -4,7 +4,7 @@ import crypto from "crypto";
 import { cookies } from "next/headers";
 import { NextRequest, NextResponse } from "next/server";
 import { recoverTokenCVE } from "@/lib/dataAccessLayer";
-import { updatePasswordAndTokenCVE, createSessionWithoutPassword } from '@/lib/dataAccessLayer';
+import { updateVerivyAndTokenCVE, createSessionWithoutPassword } from '@/lib/dataAccessLayer';
 
 
 const prisma = new PrismaClient();
@@ -23,7 +23,7 @@ export async function GET(req: NextRequest) {
     const dataTokenCVE = await recoverTokenCVE(tokenHashed);
     console.log('Data Token CVE:', dataTokenCVE);
 
-    if (!await updatePasswordAndTokenCVE(dataTokenCVE)) {
+    if (!await updateVerivyAndTokenCVE(dataTokenCVE)) {
       return NextResponse.json({ error: 'Failed to verify email.' }, { status: 500 });
     }
 

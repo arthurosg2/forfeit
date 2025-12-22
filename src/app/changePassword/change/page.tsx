@@ -2,6 +2,7 @@
 
 import { useState, Suspense } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
+import { change } from './actions/change';
 
 function ChangePasswordContent() {
   const [newPassword, setNewPassword] = useState('');
@@ -50,19 +51,13 @@ function ChangePasswordContent() {
     }
 
     try {
-      const response = await fetch('/api/auth/change-password/change', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ token, newPassword }),
-      });
+      const response = await change(token, newPassword);
 
-      const data = await response.json();
-
-      if (response.ok) {
-        setMessage(data.message || 'Senha atualizada com sucesso!');
+      if (response.success) {
+        setMessage(response.message || 'Senha atualizada com sucesso!');
         setTimeout(() => router.push('/signIn'), 3000);
       } else {
-        setError(data.error || 'Erro ao atualizar senha.');
+        setError(response.message || 'Erro ao atualizar senha.');
       }
     } catch (err) {
       setError('Erro ao processar solicitação.');
