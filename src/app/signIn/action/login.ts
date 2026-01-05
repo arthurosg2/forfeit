@@ -3,8 +3,10 @@
 import { signIn } from '@/lib/dataAccessLayer';
 import { cookies } from 'next/headers';
 import { encrypt } from '@/lib/session';
+import crypto from "crypto";
 
-export async function login (email: string, password: string) {
+
+export async function login (email: string, password: string, params?: string) {
   try {
     const session = await signIn('credentials', { email, password });
     console.log('Login session:', session);
@@ -20,6 +22,11 @@ export async function login (email: string, password: string) {
       sameSite: 'lax',
     });
 
+    if (params) {
+      console.log('Params:', params);
+      const code = `AUT-${Date.now()}-${crypto.randomBytes(6).toString("hex")}`
+      
+    }
     return { success: true, message: 'Login successful.', status: 200 };
   } catch (error: any) {
      if (error.type === 'CredentialsSignin') {

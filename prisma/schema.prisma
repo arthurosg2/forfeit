@@ -262,3 +262,21 @@ enum MatchOutcome {
   loss
   draw
 }
+
+model OAutheExe {
+  id                   String   @id @default(uuid())
+  userId         Int
+  code                 String   @unique
+  clientId             String
+  redirectUri           String
+  codeVerifier        String
+  codeVerifierMethod  String   @default("S256")
+
+  used                 Boolean  @default(false)
+
+  expiresAt            DateTime
+  createdAt            DateTime @default(now())
+
+  user         Users               @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+}

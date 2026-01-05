@@ -3,13 +3,14 @@
 
 import Footer from '@/components/Footer'
 import Header from '@/components/Header'
-import Link from 'next/link'
 import type { UserLogin } from '@/types/users'
-import { useRouter } from 'next/navigation'
+import Link from 'next/link'
+import { useRouter, useSearchParams } from 'next/navigation'
 import { useState } from 'react'
 import { login } from './action/login'
 
 export default function LoginPage() {
+  const searchParams = useSearchParams();
   const router = useRouter()
   const [message, setMessage] = useState('')
   const [values, setValues] = useState<UserLogin>({email: '', password: ''})
@@ -23,7 +24,7 @@ export default function LoginPage() {
     setIsSubmitting(true)
 
     try {
-      const response = await login(values.email, values.password)
+      const response = await login(values.email, values.password, searchParams.get('redirect') ?? '')
       if (response.success) {
           router.push('/dashboard')
       } else {
