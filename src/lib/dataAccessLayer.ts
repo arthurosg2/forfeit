@@ -23,12 +23,6 @@ export async function verifySession() {
         // include: { user: true },
     })
     // console.log('Session exists:', exist);
-    if (!exist) {
-      console.log('No session found');
-        const error: any = new Error('No session.');
-        error.type = 'NoSession';
-        throw error;
-    }
 
     return exist
   }catch (error) {
@@ -53,22 +47,18 @@ export async function SignUp(email: string, password: string, username: string, 
                       cpf,
                       phone,
                       createdAt: new Date(),
+                      UsersWallet: {
+                        create: {
+                          balance: '0.00',
+                          currency: 'BRL',
+                          createdAt: new Date(),
+                          updatedAt: new Date(),
+                          version: 1,
+                          is_locked: false
+                        }
+                      }
                   }
               });
-
-          await tx.usersWallet.create({
-              data: {
-                  balance: '0.00',
-                  currency: 'BRL',
-                  createdAt: new Date(),
-                  updatedAt: new Date(),
-                  version: 1,
-                  is_locked: false,
-                  user: {
-                      connect: { email }
-                  }
-              }
-          });
           return user;
         });
 
@@ -112,10 +102,27 @@ export async function signIn(type: string, { email, password }: { email: string,
   }
 }
 
+export async function registerAuthexe(userId: number, codeVerifier: string): Promise<string> {
+  const code = `${Date.now()}:${crypto.randomBytes(32).toString('hex')}`;
+  const registered = await prisma.oAuthExe.update({
+    where: { codeVerifier: codeVerifier }, // id ou outro campo único
+    data: {
+      status: "pending",
+      code: code,
+      userId: userId,
+    }
+  });
+
+  if (!registered) {
+    throw new Error('Failed to register authorization code.');
+  }
+  return code;
+}
+
 // token create to password change
 export async function tokenCPC(email : string): Promise<string> {
 
-  const token = crypto.randomBytes(64).toString("hex");
+  const token = `${Date.now()}:${crypto.randomBytes(64).toString("hex")}`;
   const tokenHashed = crypto.createHash("sha256").update(token).digest("hex");
 
   await prisma.usersPasswordChange.create({
@@ -135,18 +142,18 @@ export async function tokenCPC(email : string): Promise<string> {
 export async function recoverTokenCPC(tokenHashed: string): Promise<any> {
   try {
     const dataTokenCPC = await prisma.usersPasswordChange.findUnique({
-      where: { token: tokenHashed },
+      where: {
+        token: tokenHashed,
+        usedAt: null,
+        expiresAt: {
+          gt: new Date()
+        }
+      },
       include: { user: true }
     });
 
     if (!dataTokenCPC) {
-      throw new Error('Invalid token.');
-    }
-    if (dataTokenCPC.usedAt) {
-      throw new Error('Token has already been used.');
-    }
-    if (dataTokenCPC.expiresAt < new Date()) {
-      throw new Error('Token has expired.');
+      throw new Error('Token inválido, expirado ou já utilizado.');
     }
 
     return dataTokenCPC;
@@ -164,7 +171,7 @@ export async function updatePasswordAndTokenCPC(dataTokenCPC: any, passwordToUpd
     });
 
     await prisma.usersPasswordChange.update({
-      where: { ChangeId: dataTokenCPC.ChangeId },
+      where: { id: dataTokenCPC.id },
       data: { usedAt: new Date() }
     });
 
@@ -177,7 +184,7 @@ export async function updatePasswordAndTokenCPC(dataTokenCPC: any, passwordToUpd
 // token create to verify email
 export async function tokenCVE(email : string): Promise<string> {
   try {
-    const token = crypto.randomBytes(64).toString("hex");
+    const token = `${Date.now()}:${crypto.randomBytes(64).toString("hex")}`;
     const tokenHashed = crypto.createHash("sha256").update(token).digest("hex");
 
     await prisma.usersEmailVerifications.create({
@@ -199,18 +206,18 @@ export async function tokenCVE(email : string): Promise<string> {
 export async function recoverTokenCVE(tokenHashed: string): Promise<any> {
   try {
     const dataTokenCVE = await prisma.usersEmailVerifications.findUnique({
-      where: { token: tokenHashed },
+      where: {
+        token: tokenHashed,
+        usedAt: null,
+        expiresAt: {
+          gt: new Date()
+        }
+      },
       include: { user: true }
     });
 
     if (!dataTokenCVE) {
-      throw new Error('Invalid token.');
-    }
-    if (dataTokenCVE.usedAt) {
-      throw new Error('Token has already been used.');
-    }
-    if (dataTokenCVE.expiresAt < new Date()) {
-      throw new Error('Token has expired.');
+        throw new Error('Token inválido, expirado ou já utilizado.');
     }
 
     return dataTokenCVE;
@@ -227,7 +234,7 @@ export async function updateVerivyAndTokenCVE(dataTokenCVE: any): Promise<boolea
     });
 
     await prisma.usersEmailVerifications.update({
-      where: { verificationId: dataTokenCVE.verificationId },
+      where: { id: dataTokenCVE.id },
       data: { usedAt: new Date() },
     });
 

@@ -1,39 +1,43 @@
 'use client';
 
+
 import { useState } from 'react';
 import { depositUserWallet } from './action/deposit';
 
 export default function DepositPage() {
   const [amount, setAmount] = useState('');
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState(false);
   const [transactionCode, setTransactionCode] = useState<string | null>(null);
+  const [message, setMessage] = useState<string>('');
 
   const handleDeposit = async (e: React.FormEvent) => {
     e.preventDefault();
     
     if (!amount || parseFloat(amount) < 10) {
-      setError('Valor mínimo é R$ 10,00');
+      setMessage('Valor mínimo é R$ 10,00');
+      setSuccess(false);
       return;
     }
 
     setLoading(true);
-    setError(null);
+    setMessage('');
     setSuccess(false);
     setTransactionCode(null);
 
     try {
-      await depositUserWallet(amount);
-      setSuccess(true);
-      setAmount('');
+      const response = await depositUserWallet(amount);
+      if (response.success) {
+        setMessage(response.message);
+        setSuccess(true);
+        setAmount('');
+      } else {
+        setMessage(response.message || 'Erro desconhecido');
+        setSuccess(false);
+      }
     } catch (err) {
-      console.error('Erro ao depositar:', err);
-      setError(
-        err instanceof Error 
-          ? err.message 
-          : 'Erro ao processar depósito. Tente novamente.'
-      );
+      setMessage('Erro ao processar depósito. Tente novamente.');
+      setSuccess(false);
     } finally {
       setLoading(false);
     }
@@ -149,39 +153,27 @@ export default function DepositPage() {
                 </div>
               </div>
 
-              {/* Error Message - Cyberpunk Alert */}
-              {error && (
-                <div className="relative">
-                  <div className="absolute inset-0 bg-red-500/20 rounded-xl blur" />
-                  <div className="relative p-4 bg-red-950/50 backdrop-blur-sm border-2 border-red-500/50 rounded-xl">
-                    <div className="flex items-start gap-3">
-                      <div className="flex-shrink-0 w-6 h-6 bg-red-500 rounded-full flex items-center justify-center animate-pulse">
-                        <span className="text-white text-xs font-bold">!</span>
-                      </div>
-                      <div>
-                        <p className="text-sm font-bold text-red-400 uppercase tracking-wide">System Error</p>
-                        <p className="text-sm text-red-300 mt-1 font-mono">{error}</p>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              )}
+              {/* Mensagem de erro/sucesso agora só pelo message */}
 
-              {/* Success Message - Victory Style */}
-              {success && (
-                <div className="relative">
-                  <div className="absolute inset-0 bg-green-500/20 rounded-xl blur animate-pulse" />
-                  <div className="relative p-4 bg-green-950/50 backdrop-blur-sm border-2 border-green-500/50 rounded-xl">
+              {/* Success/Error Message - Victory Style */}
+              {message && (
+                <div className={`relative ${success ? '' : 'opacity-80'}`}>
+                  <div className={`absolute inset-0 ${success ? 'bg-green-500/20' : 'bg-red-500/20'} rounded-xl blur animate-pulse`} />
+                  <div className={`relative p-4 ${success ? 'bg-green-950/50 border-green-500/50' : 'bg-red-950/50 border-red-500/50'} backdrop-blur-sm border-2 rounded-xl`}>
                     <div className="flex items-start gap-3">
-                      <div className="flex-shrink-0 w-6 h-6 bg-green-500 rounded-full flex items-center justify-center">
-                        <svg className="w-4 h-4 text-white" fill="currentColor" viewBox="0 0 20 20">
-                          <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
-                        </svg>
+                      <div className={`flex-shrink-0 w-6 h-6 ${success ? 'bg-green-500' : 'bg-red-500'} rounded-full flex items-center justify-center`}>
+                        {success ? (
+                          <svg className="w-4 h-4 text-white" fill="currentColor" viewBox="0 0 20 20">
+                            <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
+                          </svg>
+                        ) : (
+                          <span className="text-white text-xs font-bold">!</span>
+                        )}
                       </div>
                       <div>
-                        <p className="text-sm font-bold text-green-400 uppercase tracking-wide">Mission Complete!</p>
-                        <p className="text-sm text-green-300 mt-1">Seu saldo foi atualizado com sucesso</p>
-                        {transactionCode && (
+                        <p className={`text-sm font-bold uppercase tracking-wide ${success ? 'text-green-400' : 'text-red-400'}`}>{success ? 'Mission Complete!' : 'Erro'}</p>
+                        <p className={`text-sm mt-1 ${success ? 'text-green-300' : 'text-red-300'} font-mono`}>{message}</p>
+                        {success && transactionCode && (
                           <p className="text-xs text-green-500 mt-2 font-mono bg-green-950/50 px-2 py-1 rounded inline-block">
                             TX: {transactionCode}
                           </p>

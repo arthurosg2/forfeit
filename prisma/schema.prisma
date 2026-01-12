@@ -20,15 +20,16 @@ model Users {
   createdAt          DateTime                  @default(now())
   isVerified         Boolean                   @default(false)
   isBanned           Boolean                   @default(false)
-  sessions           UserSessions[]
-  steamConnection    SteamConnections[]
-  emailVerifications UsersEmailVerifications[]
-  passwordChanges    UsersPasswordChange[]
-  wallet             UsersWallet?
+  UserSessions           UserSessions[]
+  SteamConnections    SteamConnections[]
+  UsersEmailVerifications UsersEmailVerifications[]
+  UsersPasswordChange    UsersPasswordChange[]
+  oAuthExe           OAuthExe []
+  UsersWallet             UsersWallet?
 }
 
 model UsersEmailVerifications {
-  verificationId Int    @id @default(autoincrement())
+  id Int    @id @default(autoincrement())
   userId         Int
   token          String    @unique @db.VarChar(255)
   expiresAt      DateTime
@@ -38,7 +39,7 @@ model UsersEmailVerifications {
 }
 
 model UsersPasswordChange {
-  ChangeId  Int    @id @default(autoincrement())
+  id  Int    @id @default(autoincrement())
   userId    Int
   token     String    @unique @db.VarChar(255) // hash SHA-256
   expiresAt DateTime
@@ -109,12 +110,12 @@ enum WithdrawalStatus {
 
 model walletTransactions {
   id            Int          @id @default(autoincrement())
-  walletId      Int
+  walletId      Int          @unique
   type          TransactionType
   amount        Decimal         @db.Decimal(18, 2)
   balanceBefore Decimal         @db.Decimal(18, 2)
   balanceAfter  Decimal         @db.Decimal(18, 2)
-  referenceId   BigInt?
+  referenceId   Int?
   referenceType String?         @db.VarChar(50)
   metadata      Json?
   description   String?
@@ -135,33 +136,33 @@ enum TransactionType {
 
 model SteamConnections {
   id             Int             @id @default(autoincrement())
-  steamId        string             @unique
+  steamId        String          @unique
   personaName    String
   realName       String
   profileUrl     String
   avatarSmall    String
   avatarMedium   String
   avatarFull     String
-  openId         String             @unique
+  openId         String          @unique
   timeLastLogoff Int
   timeCreated    Int
-  userId         Int                @unique
-  isBanned       Boolean            @default(false)
-  user           Users              @relation(fields: [userId], references: [id])
+  userId         Int             @unique
+  isBanned       Boolean         @default(false)
+  user           Users           @relation(fields: [userId], references: [id])
   bansAccounts   SteamBansAccount[]
   bets           BetsCS2[]
 }
 
 model SteamBansAccount {
   id               Int             @id @default(autoincrement())
-  steamId          String             @unique
+  steamId          String          @unique
   communityBanned  Boolean
   vacBanned        Boolean
   numberOfVACBans  Int
   daysSinceLastBan Int
   numberOfGameBans Int
   economyBan       String
-  createdAt        DateTime         @default(now()) // <-- Adicionado
+  createdAt        DateTime        @default(now()) // <-- Adicionado
   Connection       SteamConnections @relation(fields: [steamId], references: [steamId])
 }
 
@@ -176,8 +177,8 @@ model UserSessions {
 model BetsCS2 {
   id         Int    @id @default(autoincrement())
   steamId    String    
-  matchId    BigInt?   @unique
-  oddEventId BigInt
+  matchId    Int?   @unique 
+  oddEventId Int   
   amount     Decimal   @db.Decimal(18, 2)
   odds       Decimal   @db.Decimal(6, 2)
   status     BetStatus @default(waiting)
@@ -263,20 +264,41 @@ enum MatchOutcome {
   draw
 }
 
-model OAutheExe {
-  id                   String   @id @default(uuid())
-  userId         Int
-  code                 String   @unique
+model OAuthExe {
+  id                   Int @id @default(autoincrement())
+  userId               Int?
+  code                 String?  @unique
   clientId             String
   redirectUri           String
-  codeVerifier        String
+  codeVerifier        String    @unique
   codeVerifierMethod  String   @default("S256")
 
-  used                 Boolean  @default(false)
+  status               String   @default("cookie") // novo campo
 
-  expiresAt            DateTime
   createdAt            DateTime @default(now())
+  updatedAt            DateTime @updatedAt
+  expiresAt            DateTime
 
-  user         Users               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  OAuthExeAccessToken  OAuthExeAccessToken[]
+  user           Users?           @relation(fields: [userId], references: [id])
+}
 
+enum OAuthExeStatus {
+  cookie
+  pending
+  used
+  expired
+  error
+}
+
+model OAuthExeAccessToken {
+  id           Int   @id @default(autoincrement())
+  oAuthExeId       Int     @unique
+  token        String   @unique
+  clientId     String
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  expiresAt    DateTime
+
+  oAuthExe    OAuthExe  @relation(fields: [oAuthExeId], references: [id])
 }

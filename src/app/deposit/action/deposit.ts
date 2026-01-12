@@ -24,10 +24,10 @@ export async function depositUserWallet(amount: string) {
         });
 
         if (!wallet) {
-            throw new Error('Carteira não encontrada');
+            return {success: false, message: 'Carteira não encontrada', status: 404}
         }
         if (wallet.is_locked) {
-            throw new Error('Carteira bloqueada');
+            return {success: false, message: 'Carteira bloqueada', status: 423}
         }
 
         const walletDeposit = await prisma.walletDeposit.create({
@@ -90,36 +90,15 @@ export async function depositUserWallet(amount: string) {
                     }
                 }
             });
-            
+            return;
         }, { 
             timeout: 20000,  
             maxWait: 5000,   
         });
-    } catch (error) {
+        return {success: true, message: 'Depósito realizado com sucesso', status: 200}
+    } catch (error: any) {
         console.error('Error during deposit process:', error);
-        throw error;
+        return {success: false, message: error.message, status: 500}
+        // throw error;
     }
 }
-// model WalletTransaction {
-//   id            BigInt             @id @default(autoincrement())
-//   walletId      BigInt
-//   type          TransactionType
-//   amount        Decimal            @db.Decimal(18, 2)
-//   balanceBefore Decimal            @db.Decimal(18, 2)
-//   balanceAfter  Decimal            @db.Decimal(18, 2)
-//   referenceId   BigInt?
-//   referenceType String?            @db.VarChar(50)
-//   metadata      Json?
-//   createdAt     DateTime           @default(now())
-
-//   wallet        UsersWallet        @relation(fields: [walletId], references: [id], onDelete: Cascade)
-// }
-
-// enum TransactionType {
-//   deposit
-//   withdraw
-//   bet_debit
-//   bet_win
-//   bonus
-//   adjustment
-// }

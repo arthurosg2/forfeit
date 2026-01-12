@@ -101,26 +101,3 @@ export async function withdrawalUserWallet(amount: string) {
         throw error;
     }
 }
-// model WalletTransaction {
-//   id            BigInt             @id @default(autoincrement())
-//   walletId      BigInt
-//   type          TransactionType
-//   amount        Decimal            @db.Decimal(18, 2)
-//   balanceBefore Decimal            @db.Decimal(18, 2)
-//   balanceAfter  Decimal            @db.Decimal(18, 2)
-//   referenceId   BigInt?
-//   referenceType String?            @db.VarChar(50)
-//   metadata      Json?
-//   createdAt     DateTime           @default(now())
-
-//   wallet        UsersWallet        @relation(fields: [walletId], references: [id], onDelete: Cascade)
-// }
-
-// enum TransactionType {
-//   deposit
-//   withdraw
-//   bet_debit
-//   bet_win
-//   bonus
-//   adjustment
-// }

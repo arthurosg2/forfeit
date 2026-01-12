@@ -13,8 +13,8 @@ export async function GET(req: NextRequest) {
             },
         });
         const betsSerialized = bets.map(bet => ({
-            id: bet.id.toString(),      // se id for BigInt
-            title: bet.odds.toString(), // odds vira title
+            id: bet.id,
+            title: bet.odds,
         }));
         return NextResponse.json(betsSerialized, { status: 200 });
     } catch (error) {

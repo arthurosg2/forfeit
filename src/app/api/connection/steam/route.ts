@@ -6,7 +6,7 @@ const prisma = new PrismaClient();
 
 export async function GET(req: NextRequest) {
     try{
-        const url = new URL(req.url);
+        const url = req.nextUrl;
         const openId = url.searchParams.get('openid.claimed_id');
         const steamId = openId!.split('/').pop();
         const sessionId = req.cookies.get('sessionId')!.value;

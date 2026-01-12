@@ -11,8 +11,8 @@ const prisma = new PrismaClient();
 
 export async function GET(req: NextRequest) {
   try {
-    const url = new URL(req.url);
-    const token = url.searchParams.get('token');
+    const URL = req.nextUrl;
+    const token = URL.searchParams.get('token');
     
     if (!token) {
       return NextResponse.redirect(`${req.nextUrl.origin}/signIn?error=token_missing`, { status: 303 });
