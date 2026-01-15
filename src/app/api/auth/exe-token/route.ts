@@ -5,16 +5,16 @@ const prisma = new PrismaClient();
 export async function POST(req: NextRequest) {
     try {
         const params = await req.json();
-        const { code, codeVerifier } = params;
+        const { code, codeVerifierChallenge } = params;
 
-        if (!code || !codeVerifier) {
+        if (!code || !codeVerifierChallenge) {
             return NextResponse.json({ message: 'Missing code or verification' }, { status: 400 });
         }
 
         const oAuthExe = await prisma.oAuthExe.findFirst({
             where: {
                 code: code,
-                codeVerifier: codeVerifier,
+                codeVerifierChallenge: codeVerifierChallenge,
                 status: "pending",
                 expiresAt: {
                     gt: new Date()

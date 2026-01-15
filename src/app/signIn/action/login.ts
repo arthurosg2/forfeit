@@ -25,16 +25,18 @@ export async function login (email: string, password: string) {
     });
 
     if (oauthexe) {
-      const codeVerifier = JSON.parse(oauthexe.value).codeVerifier;
-      const registeredCode = await registerAuthexe(session.userId, codeVerifier);
+      const codeVerifierChallenge = JSON.parse(oauthexe.value).codeVerifierChallenge;
+      const registeredCode = await registerAuthexe(session.userId, codeVerifierChallenge);
       return { success: true, message: 'Login successful', deepLink: "spotify://", status: 200  };
     }
     return { success: true, message: 'Login successful.', status: 200 };
   } catch (error: any) {
-     if (error.type === 'CredentialsSignin') {
-      return { success: false, message: 'Invalid credentials.', status: 401 };
-    } else {
-      return { success: false, message: error.message || 'Something went wrong.', status: 500 };
-    }
+      if (error.message === 'Invalid credentials.') {
+        return { success: false, message: 'Invalid credentials.', status: 401 };
+      }else if (error.message === 'Email not verified.') {
+        return { success: false, message: 'Email not verified.', status: 403 };
+      }else {
+        return { success: false, message: error.message || 'Something went wrong.', status: 500 };
+      }
   }
 }

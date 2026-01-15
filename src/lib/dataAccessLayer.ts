@@ -71,21 +71,21 @@ export async function signIn(type: string, { email, password }: { email: string,
   console.log(`SignIn called with type: ${email}`);
   try {
     const user = await prisma.users.findUnique({
-      where: { email }
+      where: { email: email }
     });
     
     if (!user) {
-      const error: any = new Error('Invalid credentials.');
-      error.type = 'CredentialsSignin';
-      throw error;
+      throw new Error('Invalid credentials.');
     }
+    if (!user.isVerified) {
+      throw new Error('Email not verified.');
+    }
+
     console.log(password, user.password);
     const [salt, hashSalvo] = user.password.split(':');
     const hashDigitado = crypto.pbkdf2Sync(password, salt, 100000, 64, 'sha512').toString('hex');
     if (hashDigitado !== hashSalvo) {
-      const error: any = new Error('Invalid credentials.');
-      error.type = 'CredentialsSignin';
-      throw error;
+      throw new Error('Invalid credentials.');
     }
 
     const session = await prisma.userSessions.create({
@@ -102,10 +102,10 @@ export async function signIn(type: string, { email, password }: { email: string,
   }
 }
 
-export async function registerAuthexe(userId: number, codeVerifier: string): Promise<string> {
+export async function registerAuthexe(userId: number, codeVerifierChallenge: string): Promise<string> {
   const code = `${Date.now()}:${crypto.randomBytes(32).toString('hex')}`;
   const registered = await prisma.oAuthExe.update({
-    where: { codeVerifier: codeVerifier }, // id ou outro campo único
+    where: { codeVerifierChallenge: codeVerifierChallenge }, // id ou outro campo único
     data: {
       status: "pending",
       code: code,

@@ -27,12 +27,12 @@ export default function LoginPage() {
       if (response.success) {
         if (response.deepLink) {
           router.push(response.deepLink)
-        setTimeout(() => {
-          router.push('/dashboard')
-        }, 1000)
-        return
-      } 
-      router.push('/dashboard')
+          setTimeout(() => {
+            router.push('/dashboard')
+          }, 1000)
+          return
+        } 
+        router.push('/dashboard')
       } else {
         setMessage(response.message || 'Erro desconhecido')
         setIsSubmitting(false)
