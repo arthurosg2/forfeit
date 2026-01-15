@@ -270,7 +270,7 @@ model OAuthExe {
   code                 String?  @unique
   clientId             String
   redirectUri           String
-  codeVerifier        String    @unique
+  codeVerifierChallenge    String    @unique
   codeVerifierMethod  String   @default("S256")
 
   status               String   @default("cookie") // novo campo

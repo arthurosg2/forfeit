@@ -8,14 +8,14 @@ export async function GET(req: NextRequest) {
     const client_id = url.searchParams.get("client_id");
     const response_type = url.searchParams.get("response_type");
     const redirect_uri = url.searchParams.get("redirect_uri");
-    const codeVerifier = url.searchParams.get("code_verifier");
+    const codeVerifierChallenge = url.searchParams.get("code_verifier_challenge");
     const codeVerifierMethod = url.searchParams.get("code_verifier_method");
     // 1️⃣ Validações mínimas
     if (
     !client_id ||
     response_type !== "code" ||
     !redirect_uri ||
-    !codeVerifier ||
+    !codeVerifierChallenge ||
     codeVerifierMethod !== "S256"
     ) {
     return NextResponse.json(
@@ -44,7 +44,7 @@ export async function GET(req: NextRequest) {
         data: {
             clientId: client_id,
             redirectUri: redirect_uri,
-            codeVerifier: codeVerifier,
+            codeVerifierChallenge: codeVerifierChallenge,
             codeVerifierMethod: codeVerifierMethod,
             expiresAt: new Date(Date.now() + 5 * 60 * 1000), // 5 min
         }
@@ -56,7 +56,7 @@ export async function GET(req: NextRequest) {
     res.cookies.set("oauth_session", JSON.stringify({
         client_id,
         redirect_uri,
-        codeVerifier,
+        codeVerifierChallenge,
     }), {
         httpOnly: true,
         secure: true,
