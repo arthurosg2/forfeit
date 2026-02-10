@@ -46,7 +46,7 @@ export async function withdrawalUserWallet(amount: string) {
         //Atomicidade
         await prisma.$transaction(async (tx) => {
             
-            const response = await fetch ('http://localhost:3000/api/transactions/withdrawal', {
+            const response = await fetch (`${process.env.BASE_URL}/api/transactions/withdrawal`, {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json'

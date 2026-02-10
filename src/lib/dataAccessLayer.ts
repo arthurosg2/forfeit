@@ -8,7 +8,7 @@ const prisma = new PrismaClient();
 export async function verifySession() {
   try {
     const cookieStore = await cookies();
-    const encryptedSession = cookieStore.get('sessionId')?.value;
+    const encryptedSession = cookieStore.get('session_id')?.value;
     console.log('Encrypted session from cookie:', encryptedSession);
     if (!encryptedSession) {
       return false
@@ -19,7 +19,7 @@ export async function verifySession() {
 
 
     const exist = await prisma.userSessions.findUnique({
-        where: { sessionId },
+        where: { id: sessionId },
         // include: { user: true },
     })
     // console.log('Session exists:', exist);
@@ -67,9 +67,14 @@ export async function SignUp(email: string, password: string, username: string, 
     }
 }
 
-export async function signIn(type: string, { email, password }: { email: string, password: string }) {
+export async function signIn(type: string, { email, password, headersList }: { email: string, password: string, headersList: Headers }) {
   console.log(`SignIn called with type: ${email}`);
   try {
+    const ip = headersList.get('x-forwarded-for')?.split(',')[0]?.replace('::ffff:', '') || 'unknown';
+    const userAgent = headersList.get('user-agent') || 'unknown';
+    const secChUaPlatform = headersList.get('sec-ch-ua-platform') || 'unknown';
+    const acceptLanguage = headersList.get('accept-language') || 'unknown';
+
     const user = await prisma.users.findUnique({
       where: { email: email }
     });
@@ -91,24 +96,26 @@ export async function signIn(type: string, { email, password }: { email: string,
     const session = await prisma.userSessions.create({
       data: {
         userId: user.id,
+        ip,
+        userAgent,
+        secChUaPlatform,
+        acceptLanguage,
         createdAt: new Date(),
         expiresAt: new Date(Date.now() + 1000 * 60 * 60 * 24 * 7) // 7 days
       }
     }); 
     console.log(session);
-    return {sessionId: session.sessionId, userId: session.userId, expiry: session.expiresAt};
+    return {sessionId: session.id, userId: session.userId, expiry: session.expiresAt};
   }catch (error) {
     throw error;
   }
 }
 
-export async function registerAuthexe(userId: number, codeVerifierChallenge: string): Promise<string> {
-  const code = `${Date.now()}:${crypto.randomBytes(32).toString('hex')}`;
+export async function registerUserAuthexe(userId: number, code: string): Promise<string> {
   const registered = await prisma.oAuthExe.update({
-    where: { codeVerifierChallenge: codeVerifierChallenge }, // id ou outro campo único
+    where: { code: code }, // id ou outro campo único
     data: {
       status: "pending",
-      code: code,
       userId: userId,
     }
   });
@@ -122,6 +129,7 @@ export async function registerAuthexe(userId: number, codeVerifierChallenge: str
 // token create to password change
 export async function tokenCPC(email : string): Promise<string> {
 
+  console.log('Generating token for email:', email);
   const token = `${Date.now()}:${crypto.randomBytes(64).toString("hex")}`;
   const tokenHashed = crypto.createHash("sha256").update(token).digest("hex");
 
@@ -226,7 +234,7 @@ export async function recoverTokenCVE(tokenHashed: string): Promise<any> {
   }
 }
 
-export async function updateVerivyAndTokenCVE(dataTokenCVE: any): Promise<boolean> {
+export async function updateVerifyAndTokenCVE(dataTokenCVE: any): Promise<boolean> {
   try {
     await prisma.users.update({
       where: { id: dataTokenCVE.userId },
@@ -244,11 +252,20 @@ export async function updateVerivyAndTokenCVE(dataTokenCVE: any): Promise<boolea
   }
 }
 
-export async function createSessionWithoutPassword(userId: number) {
+export async function createSessionWithoutPassword(userId: number, headersList: Headers) {
   try {
+    const ip = headersList.get('x-forwarded-for')?.split(',')[0]?.replace('::ffff:', '') || 'unknown';
+    const userAgent = headersList.get('user-agent') || 'unknown';
+    const secChUaPlatform = headersList.get('sec-ch-ua-platform') || 'unknown';
+    const acceptLanguage = headersList.get('accept-language') || 'unknown';
+
     const session = await prisma.userSessions.create({
       data: {
         userId: userId,
+        ip,
+        userAgent,
+        secChUaPlatform,
+        acceptLanguage,
         createdAt: new Date(),
         expiresAt: new Date(Date.now() + 1000 * 60 * 60 * 24 * 7) // 7 dias
       }

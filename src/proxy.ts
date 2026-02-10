@@ -3,12 +3,12 @@ import { NextResponse, NextRequest } from 'next/server';
 export async function proxy(req: NextRequest) {
 
   // const payload = await decrypt(session)
-  const sessionId = req.cookies.get('sessionId')?.value;
+  const sessionId = req.cookies.get('session_id')?.value;
   console.log('sessionId:', sessionId); 
   // verificar se o cookie pode ser descriptografado e valido 
   //Ele tem um formato válido (ex: userId)
   if (!sessionId) {
-    return NextResponse.redirect(`${req.nextUrl.origin}/signIn`);
+    return NextResponse.redirect(`${req.nextUrl.origin}/login`);
   }
 
   const nonce = Buffer.from(crypto.randomUUID()).toString('base64')

@@ -167,10 +167,16 @@ model SteamBansAccount {
 }
 
 model UserSessions {
-  sessionId String   @id @default(uuid())
+  id String   @id @default(uuid())
   userId    Int
+
+  secChUaPlatform String
+  userAgent String
+  acceptLanguage String
+  ip String
+
   createdAt DateTime @default(now())
-  expiresAt DateTime
+  expiresAt DateTime 
   user      Users    @relation(fields: [userId], references: [id])
 }
 
@@ -267,7 +273,7 @@ enum MatchOutcome {
 model OAuthExe {
   id                   Int @id @default(autoincrement())
   userId               Int?
-  code                 String?  @unique
+  code                 String  @unique @default(uuid())
   clientId             String
   redirectUri           String
   codeVerifierChallenge    String    @unique
@@ -293,8 +299,8 @@ enum OAuthExeStatus {
 
 model OAuthExeAccessToken {
   id           Int   @id @default(autoincrement())
-  oAuthExeId       Int     @unique
-  token        String   @unique
+  oAuthExeId   Int     @unique
+  token        String   @unique @default(uuid())
   clientId     String
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt

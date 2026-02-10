@@ -1,8 +1,10 @@
 'use client'
 
 import { useState } from 'react'
+import Image from 'next/image'
 import Header from '@/components/Header'
 import Footer from '@/components/Footer'
+import Card from '@/components/ui/Card'
 import GameAccountConnector from '@/components/GameAccountConnector'
 import BettingInterface from '@/components/BettingInterface'
 
@@ -20,30 +22,43 @@ export default function LeagueOfLegendsPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-900 via-blue-900 to-cyan-900">
+    <div className="min-h-screen bg-slate-950 flex flex-col">
       <Header />
       
-      <main className="container mx-auto px-6 py-20">
-        <div className="text-center mb-16">
-          <h1 className="text-5xl md:text-6xl font-bold text-white mb-6">
-            <span className="bg-gradient-to-r from-blue-400 to-cyan-400 bg-clip-text text-transparent">
-              League of Legends
-            </span>
-          </h1>
-          <p className="text-xl text-gray-300 mb-8 max-w-3xl mx-auto">
-            Suas ranqueadas com mais emoção! Ganhe por partida e adicione adrenalina aos seus jogos
-          </p>
+      {/* Hero Banner */}
+      <section className="relative h-72 md:h-96 overflow-hidden">
+        <Image
+          src="/images/lol/jinx-lol-arcane-765@5@l-thumb.jpg"
+          alt="League of Legends"
+          fill
+          className="object-cover"
+          priority
+        />
+        <div className="absolute inset-0 bg-gradient-to-b from-slate-950/70 via-slate-950/50 to-slate-950" />
+        <div className="absolute inset-0 flex items-center justify-center">
+          <div className="text-center">
+            <h1 className="text-5xl md:text-6xl font-bold text-white mb-4">
+              <span className="bg-gradient-to-r from-blue-400 to-cyan-400 bg-clip-text text-transparent">
+                League of Legends
+              </span>
+            </h1>
+            <p className="text-xl text-gray-300 max-w-2xl mx-auto px-4">
+              Suas ranqueadas com mais emoção! Ganhe por partida e adicione adrenalina aos seus jogos
+            </p>
+          </div>
         </div>
+      </section>
 
+      <main className="flex-1 container mx-auto px-6 py-12">
         <div className="max-w-4xl mx-auto">
           {/* Tab Navigation */}
           <div className="flex justify-center mb-8">
-            <div className="bg-gray-800 rounded-lg p-1">
+            <div className="bg-slate-800/50 backdrop-blur-sm rounded-xl p-1.5 border border-slate-700">
               <button
                 onClick={() => setActiveTab('connect')}
-                className={`px-6 py-3 rounded-md font-medium transition-all ${
+                className={`px-6 py-3 rounded-lg font-medium transition-all ${
                   activeTab === 'connect'
-                    ? 'bg-purple-500 text-white'
+                    ? 'bg-gradient-to-r from-sky-500 to-blue-600 text-white shadow-lg'
                     : 'text-gray-400 hover:text-white'
                 }`}
               >
@@ -52,9 +67,9 @@ export default function LeagueOfLegendsPage() {
               <button
                 onClick={() => setActiveTab('bet')}
                 disabled={!player}
-                className={`px-6 py-3 rounded-md font-medium transition-all ${
+                className={`px-6 py-3 rounded-lg font-medium transition-all ${
                   activeTab === 'bet'
-                    ? 'bg-purple-500 text-white'
+                    ? 'bg-gradient-to-r from-sky-500 to-blue-600 text-white shadow-lg'
                     : 'text-gray-400 hover:text-white disabled:opacity-50 disabled:cursor-not-allowed'
                 }`}
               >
@@ -82,50 +97,64 @@ export default function LeagueOfLegendsPage() {
           )}
 
           {activeTab === 'bet' && !player && (
-            <div className="bg-gray-800 rounded-lg p-6 border border-gray-700 text-center">
+            <Card className="p-8 text-center">
+              <div className="w-16 h-16 bg-slate-800 rounded-full mx-auto mb-4 flex items-center justify-center">
+                <svg className="w-8 h-8 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+                </svg>
+              </div>
               <p className="text-gray-400 mb-4">
                 Você precisa conectar sua conta primeiro
               </p>
               <button
                 onClick={() => setActiveTab('connect')}
-                className="bg-purple-500 text-white px-6 py-2 rounded-lg hover:bg-purple-600 transition-colors"
+                className="bg-gradient-to-r from-sky-500 to-blue-600 text-white px-6 py-2 rounded-lg hover:from-sky-400 hover:to-blue-500 transition-all"
               >
                 Conectar Conta
               </button>
-            </div>
+            </Card>
           )}
         </div>
 
         {/* Game Info */}
         <section className="mt-20">
           <h2 className="text-4xl font-bold text-white text-center mb-12">
-            Como jogar League valendo
+            Como jogar{' '}
+            <span className="bg-gradient-to-r from-sky-400 to-cyan-300 bg-clip-text text-transparent">
+              valendo
+            </span>
           </h2>
           
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-5xl mx-auto">
-            <div className="text-center">
-              <div className="w-20 h-20 bg-gradient-to-br from-blue-500 to-cyan-500 rounded-full mx-auto mb-4 flex items-center justify-center">
-                <span className="text-3xl">⚔️</span>
+            <Card hover className="p-8 text-center">
+              <div className="w-16 h-16 bg-gradient-to-br from-blue-500 to-cyan-500 rounded-2xl mx-auto mb-4 flex items-center justify-center shadow-lg shadow-cyan-500/20">
+                <svg className="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1" />
+                </svg>
               </div>
               <h3 className="text-xl font-bold text-white mb-2">Conecte sua conta</h3>
               <p className="text-gray-400">Vincule sua conta Riot Games de forma segura</p>
-            </div>
+            </Card>
 
-            <div className="text-center">
-              <div className="w-20 h-20 bg-gradient-to-br from-purple-500 to-pink-500 rounded-full mx-auto mb-4 flex items-center justify-center">
-                <span className="text-3xl">💰</span>
+            <Card hover className="p-8 text-center">
+              <div className="w-16 h-16 bg-gradient-to-br from-sky-500 to-blue-600 rounded-2xl mx-auto mb-4 flex items-center justify-center shadow-lg shadow-sky-500/20">
+                <svg className="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
               </div>
               <h3 className="text-xl font-bold text-white mb-2">Escolha seu desafio</h3>
               <p className="text-gray-400">Selecione o valor e o desafio que quer completar</p>
-            </div>
+            </Card>
 
-            <div className="text-center">
-              <div className="w-20 h-20 bg-gradient-to-br from-green-500 to-emerald-500 rounded-full mx-auto mb-4 flex items-center justify-center">
-                <span className="text-3xl">🏆</span>
+            <Card hover className="p-8 text-center">
+              <div className="w-16 h-16 bg-gradient-to-br from-green-500 to-emerald-500 rounded-2xl mx-auto mb-4 flex items-center justify-center shadow-lg shadow-emerald-500/20">
+                <svg className="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
               </div>
               <h3 className="text-xl font-bold text-white mb-2">Jogue e ganhe</h3>
               <p className="text-gray-400">Complete o desafio e receba seu dinheiro</p>
-            </div>
+            </Card>
           </div>
         </section>
 
@@ -137,26 +166,29 @@ export default function LeagueOfLegendsPage() {
           
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4 max-w-4xl mx-auto">
             {['Ranked Solo/Duo', 'Ranked Flex', 'Normal Draft', 'ARAM'].map((mode) => (
-              <div key={mode} className="bg-gray-800 rounded-lg p-4 text-center border border-gray-700">
+              <Card key={mode} className="p-4 text-center">
                 <p className="text-white font-medium">{mode}</p>
-              </div>
+              </Card>
             ))}
           </div>
         </section>
 
         {/* Requirements */}
         <section className="mt-20">
-          <div className="bg-yellow-900/20 border border-yellow-500 rounded-lg p-6 max-w-4xl mx-auto">
-            <h3 className="text-xl font-bold text-yellow-400 mb-4">
-              ⚠️ Requisitos para jogar
+          <Card className="p-6 max-w-4xl mx-auto bg-amber-900/10 border-amber-500/20">
+            <h3 className="text-xl font-bold text-amber-400 mb-4 flex items-center gap-2">
+              <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+              </svg>
+              Requisitos para jogar
             </h3>
-            <ul className="text-yellow-300 space-y-2">
+            <ul className="text-amber-300/80 space-y-2">
               <li>• Mínimo de 10 vitórias na Solo/Duo na season atual</li>
               <li>• Conta verificada e ativa</li>
               <li>• Maior de 18 anos</li>
               <li>• Documento brasileiro válido</li>
             </ul>
-          </div>
+          </Card>
         </section>
       </main>
 
