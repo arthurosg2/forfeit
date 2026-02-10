@@ -4,10 +4,11 @@ import { useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useForm } from '@/hooks/useForm'
-import { UserRegister} from '@/types/users'
+import { UserRegister } from '@/types/users'
 import { validateEmail, validatePassword, validateCPF, validatePhone, validateUsername, validateAge, formatCPF, formatPhone } from '@/utils/userRegisterValidate'
 import Header from '@/components/Header'
 import Footer from '@/components/Footer'
+import Card from '@/components/ui/Card'
 import { register } from './actions/register'
 
 export default function RegisterPage() {
@@ -101,24 +102,21 @@ export default function RegisterPage() {
     },
     onSubmit: async (values) => {
       setMessage('')
-      const payload: UserRegister = {
-        email: values.email,
-        password: values.password,
-        confirmPassword: values.confirmPassword,
-        username: values.username,
-        fullName: values.fullName,
-        age: parseInt(values.age),
-        cpf: values.cpf,
-        phone: values.phone,
-        acceptTerms: values.acceptTerms
-      }
       try {
-        const response = await register(payload.email, payload.password, payload.username, payload.fullName, payload.age, payload.cpf, payload.phone)
+        const result = await register(
+          values.email,
+          values.password,
+          values.username,
+          values.fullName,
+          parseInt(values.age),
+          values.cpf,
+          values.phone
+        )
 
-        if (response.success) {
-          router.push(origin)
+        if (result.success) {
+          router.push('/')
         } else {
-          setMessage(response.message || 'Erro desconhecido')
+          setMessage(result.message)
         }
       } catch (error) {
         setMessage('Erro ao registrar usuário')
@@ -136,22 +134,24 @@ export default function RegisterPage() {
     setValue('phone', formatted)
   }
 
+  const inputClassName = "w-full px-4 py-3 bg-slate-800/50 border border-slate-700 rounded-lg text-white placeholder-gray-500 focus:outline-none focus:border-sky-500 focus:ring-1 focus:ring-sky-500 transition-colors"
+
   return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-900 via-purple-900 to-violet-900">
+    <div className="min-h-screen bg-gradient-to-b from-slate-950 via-slate-900 to-slate-950 flex flex-col">
       <Header />
       
-      <main className="container mx-auto px-6 py-20">
+      <main className="flex-1 container mx-auto px-6 py-12">
         <div className="max-w-2xl mx-auto">
           <div className="text-center mb-8">
-            <h1 className="text-4xl font-bold text-white mb-2">
-              Criar sua <span className="bg-gradient-to-r from-purple-400 to-pink-400 bg-clip-text text-transparent">conta</span>
+            <h1 className="text-4xl md:text-5xl font-bold text-white mb-4">
+              Criar sua <span className="bg-gradient-to-r from-sky-400 to-cyan-300 bg-clip-text text-transparent">conta</span>
             </h1>
-            <p className="text-gray-300">
+            <p className="text-lg text-gray-400">
               Junte-se à melhor plataforma de apostas em jogos
             </p>
           </div>
 
-          <div className="bg-gray-800/50 backdrop-blur-sm rounded-xl p-8 border border-gray-700">
+          <Card className="p-8">
             <form onSubmit={handleSubmit} className="space-y-6">
               {message && (
                 <div className="bg-red-500/10 border border-red-500/20 rounded-lg p-4">
@@ -169,7 +169,7 @@ export default function RegisterPage() {
                     id="fullName"
                     value={values.fullName}
                     onChange={(e) => setValue('fullName', e.target.value)}
-                    className="w-full px-4 py-3 bg-gray-700/50 border border-gray-600 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:border-purple-500 focus:ring-1 focus:ring-purple-500"
+                    className={inputClassName}
                     placeholder="Seu nome completo"
                   />
                   {errors.fullName && (
@@ -186,7 +186,7 @@ export default function RegisterPage() {
                     id="username"
                     value={values.username}
                     onChange={(e) => setValue('username', e.target.value)}
-                    className="w-full px-4 py-3 bg-gray-700/50 border border-gray-600 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:border-purple-500 focus:ring-1 focus:ring-purple-500"
+                    className={inputClassName}
                     placeholder="seu_usuario"
                   />
                   {errors.username && (
@@ -204,7 +204,7 @@ export default function RegisterPage() {
                   id="email"
                   value={values.email}
                   onChange={(e) => setValue('email', e.target.value)}
-                  className="w-full px-4 py-3 bg-gray-700/50 border border-gray-600 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:border-purple-500 focus:ring-1 focus:ring-purple-500"
+                  className={inputClassName}
                   placeholder="seu@email.com"
                 />
                 {errors.email && (
@@ -222,7 +222,7 @@ export default function RegisterPage() {
                     id="password"
                     value={values.password}
                     onChange={(e) => setValue('password', e.target.value)}
-                    className="w-full px-4 py-3 bg-gray-700/50 border border-gray-600 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:border-purple-500 focus:ring-1 focus:ring-purple-500"
+                    className={inputClassName}
                     placeholder="Mínimo 6 caracteres"
                   />
                   {errors.password && (
@@ -239,7 +239,7 @@ export default function RegisterPage() {
                     id="confirmPassword"
                     value={values.confirmPassword}
                     onChange={(e) => setValue('confirmPassword', e.target.value)}
-                    className="w-full px-4 py-3 bg-gray-700/50 border border-gray-600 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:border-purple-500 focus:ring-1 focus:ring-purple-500"
+                    className={inputClassName}
                     placeholder="Confirme sua senha"
                   />
                   {errors.confirmPassword && (
@@ -258,7 +258,7 @@ export default function RegisterPage() {
                     id="age"
                     value={values.age}
                     onChange={(e) => setValue('age', e.target.value)}
-                    className="w-full px-4 py-3 bg-gray-700/50 border border-gray-600 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:border-purple-500 focus:ring-1 focus:ring-purple-500"
+                    className={inputClassName}
                     placeholder="25"
                     min="18"
                     max="120"
@@ -277,7 +277,7 @@ export default function RegisterPage() {
                     id="cpf"
                     value={values.cpf}
                     onChange={handleCPFChange}
-                    className="w-full px-4 py-3 bg-gray-700/50 border border-gray-600 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:border-purple-500 focus:ring-1 focus:ring-purple-500"
+                    className={inputClassName}
                     placeholder="000.000.000-00"
                     maxLength={14}
                   />
@@ -295,7 +295,7 @@ export default function RegisterPage() {
                     id="phone"
                     value={values.phone}
                     onChange={handlePhoneChange}
-                    className="w-full px-4 py-3 bg-gray-700/50 border border-gray-600 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:border-purple-500 focus:ring-1 focus:ring-purple-500"
+                    className={inputClassName}
                     placeholder="(11) 99999-9999"
                     maxLength={15}
                   />
@@ -311,15 +311,15 @@ export default function RegisterPage() {
                   id="acceptTerms"
                   checked={values.acceptTerms}
                   onChange={(e) => setValue('acceptTerms', e.target.checked)}
-                  className="w-4 h-4 text-purple-600 bg-gray-700 border-gray-600 rounded focus:ring-purple-500 focus:ring-2 mt-1"
+                  className="w-4 h-4 text-sky-500 bg-slate-800 border-slate-600 rounded focus:ring-sky-500 focus:ring-2 mt-1"
                 />
                 <label htmlFor="acceptTerms" className="ml-2 text-sm text-gray-300">
                   Eu aceito os{' '}
-                  <Link href="/terms" className="text-purple-400 hover:text-purple-300">
+                  <Link href="/terms" className="text-sky-400 hover:text-sky-300 transition-colors">
                     Termos de Uso
                   </Link>{' '}
                   e a{' '}
-                  <Link href="/privacy" className="text-purple-400 hover:text-purple-300">
+                  <Link href="/privacy" className="text-sky-400 hover:text-sky-300 transition-colors">
                     Política de Privacidade
                   </Link>
                 </label>
@@ -331,21 +331,21 @@ export default function RegisterPage() {
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="w-full bg-gradient-to-r from-purple-500 to-pink-500 text-white py-3 rounded-lg font-semibold hover:from-purple-600 hover:to-pink-600 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+                className="w-full bg-gradient-to-r from-sky-500 to-blue-600 text-white py-3 rounded-lg font-semibold hover:from-sky-400 hover:to-blue-500 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 {isSubmitting ? 'Criando conta...' : 'Criar Conta'}
               </button>
             </form>
 
             <div className="mt-6 text-center">
-              <p className="text-gray-300">
+              <p className="text-gray-400">
                 Já tem uma conta?{' '}
-                <Link href="/login" className="text-purple-400 hover:text-purple-300 font-semibold">
+                <Link href="/signIn" className="text-sky-400 hover:text-sky-300 font-semibold transition-colors">
                   Fazer login
                 </Link>
               </p>
             </div>
-          </div>
+          </Card>
         </div>
       </main>
 

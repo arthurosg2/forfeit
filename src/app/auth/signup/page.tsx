@@ -4,12 +4,12 @@ import { verifySession } from '@/lib/dataAccessLayer';
 import { redirect } from 'next/navigation';
 import Register from './register';
 
-export default async function DashboardPage() {
+export default async function SignUpPage() {
     const session = await verifySession()
-    console.log('Session found ');
-    if (session){
+    console.log('Session found');
+    if (session) {
         redirect('/dashboard')
     }
 
-    return <Register/>
+    return <Register />
 }
