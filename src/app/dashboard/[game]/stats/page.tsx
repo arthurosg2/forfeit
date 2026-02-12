@@ -7,9 +7,11 @@ import Image from 'next/image'
 import HeaderLogged from '@/components/HeaderLogged'
 import Sidebar from '@/components/Sidebar'
 import Footer from '@/components/Footer'
+import AnnouncementBanner from '@/components/AnnouncementBanner'
 import Card from '@/components/ui/Card'
 import Badge from '@/components/ui/Badge'
 import Button from '@/components/ui/Button'
+import { demoAnnouncements } from '@/lib/demoAnnouncements'
 
 // Mock data - será substituído por dados reais da API
 const gameData: Record<string, { name: string; image: string; color: string }> = {
@@ -84,6 +86,11 @@ export default function GameStatsPage() {
         <HeaderLogged />
 
         <main className="flex-1 px-6 py-6 overflow-y-auto">
+          {/* Announcement Banner */}
+          <div className="mb-6">
+            <AnnouncementBanner items={demoAnnouncements} />
+          </div>
+
           {/* Header */}
           <div className="flex items-center justify-between mb-8">
             <div className="flex items-center gap-4">

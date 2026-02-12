@@ -7,6 +7,7 @@ import HeaderLogged from '@/components/HeaderLogged'
 import Sidebar from '@/components/Sidebar'
 import Footer from '@/components/Footer'
 import AnnouncementBanner from '@/components/AnnouncementBanner'
+import EmailVerificationBanner from '@/components/EmailVerificationBanner'
 import Card from '@/components/ui/Card'
 import Badge from '@/components/ui/Badge'
 import Button from '@/components/ui/Button'
@@ -88,10 +89,45 @@ export default function Board() {
         <HeaderLogged />
 
         <main className="flex-1 px-6 py-6 overflow-y-auto">
+        {/* Email Verification Banner - Mostrar quando email não verificado */}
+        <div className="mb-6">
+          <EmailVerificationBanner 
+            email="player123@email.com"
+            isVerified={false}
+            onResendEmail={() => alert('Email de verificação reenviado!')}
+          />
+        </div>
+        
         {/* Announcement Banner */}
         <div className="mb-6">
           <AnnouncementBanner items={demoAnnouncements} />
         </div>
+
+        {/* Quick Action - Bet */}
+        <div className="mb-6">
+          <Link href="/demo/bet">
+            <Card className="p-6 bg-gradient-to-r from-sky-500/10 via-cyan-500/10 to-blue-500/10 border-sky-500/30 hover:border-sky-500/50 transition-all cursor-pointer" hover>
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-4">
+                  <div className="w-16 h-16 bg-gradient-to-br from-sky-500 to-cyan-500 rounded-2xl flex items-center justify-center text-3xl shadow-lg shadow-sky-500/25">
+                    🎯
+                  </div>
+                  <div>
+                    <h2 className="text-2xl font-bold text-white mb-1">Bet</h2>
+                    <p className="text-gray-400">Faça suas apostas e ganhe recompensas</p>
+                  </div>
+                </div>
+                <div className="flex items-center gap-2 text-sky-400">
+                  <span className="font-semibold">Fazer Aposta</span>
+                  <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+                  </svg>
+                </div>
+              </div>
+            </Card>
+          </Link>
+        </div>
+
         {/* Top Section - Streak & Quick Actions */}
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
           {/* Daily Streak */}

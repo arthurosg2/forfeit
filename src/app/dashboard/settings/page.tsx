@@ -6,6 +6,7 @@ import HeaderLogged from '@/components/HeaderLogged'
 import Sidebar from '@/components/Sidebar'
 import Footer from '@/components/Footer'
 import AnnouncementBanner from '@/components/AnnouncementBanner'
+import EmailVerificationBanner from '@/components/EmailVerificationBanner'
 import Card from '@/components/ui/Card'
 import Button from '@/components/ui/Button'
 import Badge from '@/components/ui/Badge'
@@ -32,9 +33,69 @@ export default function SettingsPage() {
   const [formData, setFormData] = useState(userData)
   const [games, setGames] = useState(connectedGames)
   const [isSaving, setIsSaving] = useState(false)
+  const [currentPassword, setCurrentPassword] = useState('')
+  const [newPassword, setNewPassword] = useState('')
+  const [confirmPassword, setConfirmPassword] = useState('')
+  const [passwordMessage, setPasswordMessage] = useState('')
+  const [passwordError, setPasswordError] = useState('')
+  const [isChangingPassword, setIsChangingPassword] = useState(false)
 
   const handleInputChange = (field: string, value: string) => {
     setFormData({ ...formData, [field]: value })
+  }
+
+  const handleChangePassword = async () => {
+    setPasswordMessage('')
+    setPasswordError('')
+
+    if (!currentPassword || !newPassword || !confirmPassword) {
+      setPasswordError('Preencha todos os campos de senha.')
+      return
+    }
+
+    if (newPassword !== confirmPassword) {
+      setPasswordError('As senhas novas não coincidem.')
+      return
+    }
+
+    if (newPassword.length < 8) {
+      setPasswordError('A nova senha deve ter no mínimo 8 caracteres.')
+      return
+    }
+
+    const hasUpperCase = /[A-Z]/.test(newPassword)
+    const hasLowerCase = /[a-z]/.test(newPassword)
+    const hasNumber = /[0-9]/.test(newPassword)
+
+    if (!hasUpperCase || !hasLowerCase || !hasNumber) {
+      setPasswordError('A nova senha deve conter letras maiúsculas, minúsculas e números.')
+      return
+    }
+
+    setIsChangingPassword(true)
+
+    try {
+      const response = await fetch('/api/account/changePassword', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ currentPassword, newPassword }),
+      })
+
+      const data = await response.json()
+
+      if (!response.ok) {
+        setPasswordError(data.error || 'Erro ao alterar senha.')
+      } else {
+        setPasswordMessage('Senha alterada com sucesso!')
+        setCurrentPassword('')
+        setNewPassword('')
+        setConfirmPassword('')
+      }
+    } catch (error) {
+      setPasswordError('Erro ao alterar senha.')
+    } finally {
+      setIsChangingPassword(false)
+    }
   }
 
   const handleSave = () => {
@@ -67,9 +128,20 @@ export default function SettingsPage() {
 
         <main className="flex-1 px-6 py-6 overflow-y-auto">
           <div className="max-w-4xl mx-auto">
+            {/* Email Verification Banner */}
+            <div className="mb-6">
+              <EmailVerificationBanner 
+                email={formData.email}
+                isVerified={false}
+                onResendEmail={() => alert('Email de verificação reenviado!')}
+              />
+            </div>
+
+            {/* Announcement Banner */}
             <div className="mb-6">
               <AnnouncementBanner items={demoAnnouncements} />
             </div>
+
             {/* Header */}
             <div className="mb-8">
               <h1 className="text-4xl font-bold text-white mb-2">Configurações</h1>
@@ -118,12 +190,57 @@ export default function SettingsPage() {
                   </div>
                 </div>
 
-                <div>
-                  <Link href="/dashboard/settings/password">
-                    <Button variant="outline" className="w-full sm:w-auto">
-                      Alterar Senha
+                {/* Alterar senha (somente logado) */}
+                <div className="mt-6 pt-4 border-t border-slate-800">
+                  <h3 className="text-lg font-semibold text-white mb-4">Alterar Senha</h3>
+                  <div className="space-y-3">
+                    <div>
+                      <label className="block text-gray-400 text-sm mb-1">Senha atual</label>
+                      <input
+                        type="password"
+                        value={currentPassword}
+                        onChange={(e) => setCurrentPassword(e.target.value)}
+                        className="w-full px-4 py-2 bg-slate-800 border border-slate-700 rounded-lg text-white placeholder-gray-500 focus:outline-none focus:border-sky-500"
+                        placeholder="Digite sua senha atual"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-gray-400 text-sm mb-1">Nova senha</label>
+                      <input
+                        type="password"
+                        value={newPassword}
+                        onChange={(e) => setNewPassword(e.target.value)}
+                        className="w-full px-4 py-2 bg-slate-800 border border-slate-700 rounded-lg text-white placeholder-gray-500 focus:outline-none focus:border-sky-500"
+                        placeholder="Nova senha"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-gray-400 text-sm mb-1">Confirmar nova senha</label>
+                      <input
+                        type="password"
+                        value={confirmPassword}
+                        onChange={(e) => setConfirmPassword(e.target.value)}
+                        className="w-full px-4 py-2 bg-slate-800 border border-slate-700 rounded-lg text-white placeholder-gray-500 focus:outline-none focus:border-sky-500"
+                        placeholder="Repita a nova senha"
+                      />
+                    </div>
+
+                    {passwordError && (
+                      <p className="text-sm text-red-400 mt-1">{passwordError}</p>
+                    )}
+                    {passwordMessage && (
+                      <p className="text-sm text-emerald-400 mt-1">{passwordMessage}</p>
+                    )}
+
+                    <Button
+                      variant="outline"
+                      onClick={handleChangePassword}
+                      disabled={isChangingPassword}
+                      className="mt-2"
+                    >
+                      {isChangingPassword ? 'Alterando...' : 'Salvar nova senha'}
                     </Button>
-                  </Link>
+                  </div>
                 </div>
 
                 <div>

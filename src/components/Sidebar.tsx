@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import { usePathname } from 'next/navigation'
 import Link from 'next/link'
 import Image from 'next/image'
 
@@ -14,6 +15,10 @@ interface GameMenu {
 }
 
 export default function Sidebar() {
+  const pathname = usePathname()
+  const isDemo = pathname?.startsWith('/demo')
+  const basePath = isDemo ? '/demo' : '/dashboard'
+  
   const [games, setGames] = useState<GameMenu[]>([
     {
       id: 'valorant',
@@ -53,7 +58,7 @@ export default function Sidebar() {
     <aside className="w-64 min-h-screen bg-slate-900/95 border-r border-slate-800 flex flex-col">
       {/* Logo */}
       <div className="p-4 border-b border-slate-800">
-        <Link href="/dashboard" className="flex items-center space-x-3 group">
+        <Link href={basePath} className="flex items-center space-x-3 group">
           <div className="w-10 h-10 bg-gradient-to-br from-sky-500 via-cyan-500 to-blue-600 rounded-lg flex items-center justify-center shadow-lg shadow-sky-500/25">
             <span className="text-white font-bold text-lg">F</span>
           </div>
@@ -127,7 +132,7 @@ export default function Sidebar() {
             {game.isExpanded && (
               <div className="bg-slate-800/20">
                 <Link
-                  href={`/dashboard/${game.id}/missions`}
+                  href={`${basePath}/${game.id}/missions`}
                   className="flex items-center gap-3 px-4 py-2.5 pl-12 hover:bg-slate-800/50 transition-colors group"
                 >
                   <svg className="w-4 h-4 text-gray-500 group-hover:text-sky-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -136,7 +141,7 @@ export default function Sidebar() {
                   <span className="text-sm text-gray-400 group-hover:text-white">Missões</span>
                 </Link>
                 <Link
-                  href={`/dashboard/${game.id}/stats`}
+                  href={`${basePath}/${game.id}/stats`}
                   className="flex items-center gap-3 px-4 py-2.5 pl-12 hover:bg-slate-800/50 transition-colors group"
                 >
                   <svg className="w-4 h-4 text-gray-500 group-hover:text-sky-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">

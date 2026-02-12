@@ -7,6 +7,7 @@ import HeaderLogged from '@/components/HeaderLogged'
 import Sidebar from '@/components/Sidebar'
 import Footer from '@/components/Footer'
 import AnnouncementBanner from '@/components/AnnouncementBanner'
+import EmailVerificationBanner from '@/components/EmailVerificationBanner'
 import Card from '@/components/ui/Card'
 import Badge from '@/components/ui/Badge'
 import Button from '@/components/ui/Button'
@@ -81,9 +82,20 @@ export default function ProfilePage() {
         <HeaderLogged />
 
         <main className="flex-1 px-6 py-6 overflow-y-auto">
+          {/* Email Verification Banner */}
+          <div className="mb-6">
+            <EmailVerificationBanner 
+              email={userData.email}
+              isVerified={false}
+              onResendEmail={() => alert('Email de verificação reenviado!')}
+            />
+          </div>
+
+          {/* Announcement Banner */}
           <div className="mb-6">
             <AnnouncementBanner items={demoAnnouncements} />
           </div>
+
           {/* Profile Header */}
           <div className="relative mb-8">
             {/* Cover */}
