@@ -183,7 +183,7 @@ model UserSessions {
 model BetsCS2 {
   id         Int    @id @default(autoincrement())
   steamId    String    
-  matchId    Int?   @unique 
+  matchHistoryId    Int?   @unique 
   oddEventId Int   
   amount     Decimal   @db.Decimal(18, 2)
   odds       Decimal   @db.Decimal(6, 2)
@@ -197,7 +197,7 @@ model BetsCS2 {
 
   // Relacionamentos
   steamConn SteamConnections @relation(fields: [steamId], references: [steamId])
-  match     MatchHistory?    @relation(fields: [matchId], references: [id])
+  match     MatchHistory?    @relation(fields: [matchHistoryId], references: [id])
   oddEvent  OddEvent         @relation(fields: [oddEventId], references: [id])
 
   // Auditoria
@@ -208,11 +208,11 @@ model BetsCS2 {
 
   // Concorrência
   version Int @default(1)
+  is_locked Boolean  @default(false)
 }
 
 enum BetStatus {
   waiting
-  pending
   won
   lost
   cancelled
@@ -244,8 +244,8 @@ enum OddType {
 
 model MatchHistory {
   id        Int      @id @default(autoincrement())
-  matchUuid String?     @unique
-  rawData   Json
+  matchUuid String?     @unique @default(uuid())
+  jsonData   Json
   createdAt DateTime    @default(now())
   results   MatchResult?
   bet       BetsCS2?

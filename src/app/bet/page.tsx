@@ -20,7 +20,7 @@ export default function BetCS2Page() {
       try {
         const res = await fetch("/api/bets/betCS2/");
         const data = await res.json();
-        console.log
+        console.log("Eventos carregados:", data);
         setEvents(data);
       } catch {
         setMessage("⚠️ Erro ao carregar eventos disponíveis.");
@@ -38,7 +38,7 @@ export default function BetCS2Page() {
     setMessage("");
 
     try {
-      const res = await fetch("/api/teste", {
+      const res = await fetch("/api/testbet", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({

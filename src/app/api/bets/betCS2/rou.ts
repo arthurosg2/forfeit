@@ -71,7 +71,6 @@ export async function POST(req: NextRequest) {
                     },
                 });
 
-
                 // Deduct bet amount from user wallet
                 await tx.usersWallet.update({
                     where: { userId: session!.userId },
