@@ -8,7 +8,7 @@ export async function proxy(req: NextRequest) {
   // verificar se o cookie pode ser descriptografado e valido 
   //Ele tem um formato válido (ex: userId)
   if (!sessionId) {
-    return NextResponse.redirect(`${req.nextUrl.origin}/login`);
+    return NextResponse.redirect(`${req.nextUrl.origin}/auth/signin`);
   }
 
   const nonce = Buffer.from(crypto.randomUUID()).toString('base64')

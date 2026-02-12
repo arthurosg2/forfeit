@@ -82,10 +82,10 @@ export default function HeaderLogged() {
               Jogos
             </Link>
             <Link 
-              href="/ligas" 
+              href="/dashboard/bet" 
               className="px-4 py-2 text-gray-400 hover:text-white rounded-lg hover:bg-slate-800/50 transition-colors"
             >
-              Ligas
+              Bet
             </Link>
             <Link 
               href="/deposit" 
@@ -307,8 +307,8 @@ export default function HeaderLogged() {
               <Link href="/games" className="px-4 py-2 text-gray-300 hover:text-white rounded-lg hover:bg-slate-800/50">
                 Jogos
               </Link>
-              <Link href="/ligas" className="px-4 py-2 text-gray-300 hover:text-white rounded-lg hover:bg-slate-800/50">
-                Ligas
+              <Link href="/dashboard/bet" className="px-4 py-2 text-gray-300 hover:text-white rounded-lg hover:bg-slate-800/50">
+                Bet
               </Link>
               <Link href="/deposit" className="px-4 py-2 text-gray-300 hover:text-white rounded-lg hover:bg-slate-800/50">
                 Depositar

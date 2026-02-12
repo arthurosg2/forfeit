@@ -202,7 +202,7 @@ export default function AboutPage() {
             <p className="text-gray-400 mb-8 max-w-xl mx-auto">
               Junte-se a milhares de jogadores que já estão transformando suas partidas em oportunidades.
             </p>
-            <Link href="/signUp">
+            <Link href="/auth/signup">
               <Button size="lg">Criar conta grátis</Button>
             </Link>
           </Card>

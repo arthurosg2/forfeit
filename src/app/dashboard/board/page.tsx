@@ -218,8 +218,16 @@ export default function Board() {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {userActiveBets.map((bet) => (
                 <Card key={bet.id} className="overflow-hidden">
-                  <div className="relative h-32">
-                    <Image src={bet.gameImage} alt={bet.game} fill className="object-cover" />
+                  <div className="relative h-32 bg-gradient-to-r from-slate-800 to-slate-900">
+                    <Image
+                      src={bet.gameImage}
+                      alt={bet.game}
+                      fill
+                      className="object-cover object-center"
+                      sizes="(max-width: 768px) 100vw, 50vw"
+                      priority
+                      quality={85}
+                    />
                     <div className="absolute inset-0 bg-gradient-to-t from-slate-900 via-slate-900/70 to-transparent" />
                     <div className="absolute top-3 left-3">
                       <Badge variant={bet.status === 'in_game' ? 'warning' : 'success'}>
@@ -330,11 +338,14 @@ export default function Board() {
                 <Link key={game.name} href={game.href}>
                   <Card hover className="overflow-hidden group cursor-pointer">
                     <div className="relative h-36">
-                      <Image 
-                        src={game.image} 
-                        alt={game.name} 
-                        fill 
-                        className="object-cover transition-transform duration-500 group-hover:scale-110" 
+                      <Image
+                        src={game.image}
+                        alt={game.name}
+                        fill
+                        className="object-cover object-center transition-transform duration-500 group-hover:scale-110"
+                        sizes="(max-width: 768px) 100vw, 33vw"
+                        priority={false}
+                        quality={80}
                       />
                       <div className="absolute inset-0 bg-gradient-to-t from-slate-900 via-slate-900/50 to-transparent" />
                       <div className="absolute inset-0 flex items-end p-4">

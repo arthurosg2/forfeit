@@ -49,8 +49,8 @@ export default function Footer() {
             <ul className="space-y-2">
               <li><Link href="/how-it-works" className="text-gray-400 hover:text-white transition-colors text-sm">Como funciona</Link></li>
               <li><Link href="/ligas" className="text-gray-400 hover:text-white transition-colors text-sm">Ligas e Torneios</Link></li>
-              <li><Link href="/signUp" className="text-gray-400 hover:text-white transition-colors text-sm">Criar conta</Link></li>
-              <li><Link href="/signIn" className="text-gray-400 hover:text-white transition-colors text-sm">Entrar</Link></li>
+              <li><Link href="/auth/signup" className="text-gray-400 hover:text-white transition-colors text-sm">Criar conta</Link></li>
+              <li><Link href="/auth/signin" className="text-gray-400 hover:text-white transition-colors text-sm">Entrar</Link></li>
             </ul>
           </div>
 

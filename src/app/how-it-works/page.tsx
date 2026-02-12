@@ -118,7 +118,7 @@ export default function HowItWorksPage() {
               Transforme suas partidas em oportunidades de ganhar dinheiro real.
               É simples, seguro e 100% legal.
             </p>
-            <Link href="/signUp">
+            <Link href="/auth/signup">
               <Button size="lg">Começar agora</Button>
             </Link>
           </div>
@@ -305,7 +305,7 @@ export default function HowItWorksPage() {
               Crie sua conta agora e receba R$ 10,00 de bônus para sua primeira aposta!
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
-              <Link href="/signUp">
+              <Link href="/auth/signup">
                 <Button size="lg">Criar conta grátis</Button>
               </Link>
               <Link href="/games">

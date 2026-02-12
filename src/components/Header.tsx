@@ -27,7 +27,7 @@ export default function Header() {
 
   const navLinks = [
     { href: '/games', label: 'Jogos' },
-    { href: '/ligas', label: 'Ligas' },
+    { href: '/dashboard/bet', label: 'Bet' },
     { href: '/how-it-works', label: 'Como Funciona' },
     { 
       label: 'Sobre', 
@@ -108,10 +108,10 @@ export default function Header() {
 
           {/* Desktop Actions */}
           <div className="hidden md:flex items-center space-x-4">
-            <Link href="/signIn">
+            <Link href="/auth/signin">
               <Button variant="ghost" size="sm">Entrar</Button>
             </Link>
-            <Link href="/signUp">
+            <Link href="/auth/signup">
               <Button variant="primary" size="sm">Criar Conta</Button>
             </Link>
           </div>
@@ -174,10 +174,10 @@ export default function Header() {
               </Link>
 
               <div className="pt-4 border-t border-gray-800/50 space-y-2">
-                <Link href="/signIn" onClick={() => setIsMenuOpen(false)}>
+                <Link href="/auth/signin" onClick={() => setIsMenuOpen(false)}>
                   <Button variant="ghost" size="sm" className="w-full">Entrar</Button>
                 </Link>
-                <Link href="/signUp" onClick={() => setIsMenuOpen(false)}>
+                <Link href="/auth/signup" onClick={() => setIsMenuOpen(false)}>
                   <Button variant="primary" size="sm" className="w-full">Criar Conta</Button>
                 </Link>
               </div>

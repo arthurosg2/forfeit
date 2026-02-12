@@ -340,7 +340,10 @@ export default function RegisterPage() {
             <div className="mt-6 text-center">
               <p className="text-gray-400">
                 Já tem uma conta?{' '}
-                <Link href="/signIn" className="text-sky-400 hover:text-sky-300 font-semibold transition-colors">
+                <Link
+                  href="/auth/signin"
+                  className="text-sky-400 hover:text-sky-300 font-semibold transition-colors"
+                >
                   Fazer login
                 </Link>
               </p>

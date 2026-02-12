@@ -7,6 +7,7 @@ import Card from '@/components/ui/Card'
 import type { UserLogin } from '@/types/users'
 import { useRouter } from 'next/navigation'
 import { useState } from 'react'
+import { login as loginAction } from './action/login'
 
 export default function LoginPage() {
   const router = useRouter()
@@ -20,18 +21,16 @@ export default function LoginPage() {
     setIsSubmitting(true)
 
     try {
-      const response = await fetch('/api/auth/signIn', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify(values)
-      })
-      if (response.ok) {
+      const result = await loginAction(values.email, values.password)
+
+      if (result.success) {
+        if (result.deepLink) {
+          window.location.href = result.deepLink
+          return
+        }
         router.push('/dashboard')
       } else {
-        const data = await response.json()
-        setMessage(data.error || 'Erro ao fazer login')
+        setMessage(result.message || 'Erro ao fazer login')
       }
     } catch (error) {
       setMessage('Erro ao autenticar')
@@ -91,7 +90,10 @@ export default function LoginPage() {
                 />
               </div>
               <div className="flex items-center justify-end">
-                <Link href="/changePassword/request" className="text-sm text-sky-400 hover:text-sky-300 transition-colors">
+                <Link
+                  href="/auth/signin/recover/request"
+                  className="text-sm text-sky-400 hover:text-sky-300 transition-colors"
+                >
                   Esqueceu sua senha?
                 </Link>
               </div>
@@ -106,7 +108,10 @@ export default function LoginPage() {
             <div className="mt-6 text-center">
               <p className="text-gray-400">
                 Não tem uma conta?{' '}
-                <Link href="/signUp" className="text-sky-400 hover:text-sky-300 font-semibold transition-colors">
+                <Link
+                  href="/auth/signup"
+                  className="text-sky-400 hover:text-sky-300 font-semibold transition-colors"
+                >
                   Criar conta
                 </Link>
               </p>

@@ -169,7 +169,7 @@ export default function Home() {
             </p>
             
             <div className="flex flex-col sm:flex-row gap-4 justify-center mb-8">
-              <Link href="/signUp">
+              <Link href="/auth/signup">
                 <Button size="lg" className="text-lg px-10 py-4">
                   Começar grátis
                 </Button>
@@ -597,7 +597,7 @@ export default function Home() {
               Crie sua conta agora e receba R$ 10,00 de bônus para sua primeira aposta
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
-              <Link href="/signUp">
+              <Link href="/auth/signup">
                 <Button size="lg" className="text-lg px-10">
                   Criar conta grátis
                 </Button>
