@@ -26,3 +26,26 @@ body {
   font-family: var(--font-geist-sans), system-ui, -apple-system, BlinkMacSystemFont,
     "Segoe UI", sans-serif;
 }
+
+/* Make the cursor a pointer (hand) for common interactive elements site-wide */
+a,
+button,
+input[type="button"],
+input[type="submit"],
+input[type="reset"],
+select,
+textarea,
+[role="button"],
+label,
+.btn,
+.button,
+.card,
+.cursor-pointer,
+.clickable {
+  cursor: pointer;
+}
+
+/* Also make headings, paragraphs and spans show pointer when desired (applies broadly) */
+h1, h2, h3, h4, h5, h6, p, span {
+  cursor: pointer;
+}
