@@ -27,43 +27,25 @@ body {
     "Segoe UI", sans-serif;
 }
 
-/* Make the cursor a pointer (hand) for common interactive elements site-wide */
+/* Cursor should indicate interactivity only on interactive elements */
 a,
-button,
-input[type="button"],
-input[type="submit"],
-input[type="reset"],
-select,
-textarea,
-[role="button"],
-label,
+button:not(:disabled),
+input[type="button"]:not(:disabled),
+input[type="submit"]:not(:disabled),
+input[type="reset"]:not(:disabled),
+select:not(:disabled),
+textarea:not(:disabled),
+[role="button"]:not([aria-disabled="true"]),
+label[for],
 .btn,
 .button,
-.card,
 .cursor-pointer,
-.clickable {
+.clickable,
+.card[role="button"] {
   cursor: pointer;
 }
 
-/* Also make headings, paragraphs and spans show pointer when desired (applies broadly) */
-h1, h2, h3, h4, h5, h6, p, span {
-  cursor: pointer;
-}
-
-/* Force pointer even on disabled elements (override utility classes) */
-button:disabled,
-input:disabled,
-select:disabled,
-textarea:disabled,
-[disabled],
-[aria-disabled="true"],
-.disabled,
-.is-disabled,
-.opacity-50[disabled] {
-  cursor: pointer !important;
-}
-
-/* Helper class to force pointer where needed */
+/* Helper class to force pointer where needed (use sparingly) */
 .force-pointer {
   cursor: pointer !important;
 }
