@@ -49,3 +49,21 @@ label,
 h1, h2, h3, h4, h5, h6, p, span {
   cursor: pointer;
 }
+
+/* Force pointer even on disabled elements (override utility classes) */
+button:disabled,
+input:disabled,
+select:disabled,
+textarea:disabled,
+[disabled],
+[aria-disabled="true"],
+.disabled,
+.is-disabled,
+.opacity-50[disabled] {
+  cursor: pointer !important;
+}
+
+/* Helper class to force pointer where needed */
+.force-pointer {
+  cursor: pointer !important;
+}
