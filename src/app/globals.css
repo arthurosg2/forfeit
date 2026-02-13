@@ -67,3 +67,8 @@ textarea:disabled,
 .force-pointer {
   cursor: pointer !important;
 }
+
+/* FORCE: make every element show pointer (hand) — WARNING: affects accessibility and UX */
+* {
+  cursor: pointer !important;
+}
