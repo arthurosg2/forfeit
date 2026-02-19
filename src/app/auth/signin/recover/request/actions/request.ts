@@ -2,7 +2,6 @@
 
 import { tokenCPC } from '@/lib/dataAccessLayer';
 import { getRecoverTemplate } from '@/utils/email/templates/recoverTemplate';
-import { use } from 'react';
 import { Resend } from "resend";
 
 

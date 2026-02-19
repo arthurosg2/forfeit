@@ -35,6 +35,46 @@ interface AnnouncementBannerProps {
   storageKeyPrefix?: string
 }
 
+function getGradientColors(variant: AnnouncementVariant) {
+  switch (variant) {
+    case 'success':
+      return {
+        start: 'rgba(16, 185, 129, 1)',
+        middle: 'rgba(52, 211, 153, 0.8)',
+        end: 'rgba(16, 185, 129, 0.3)',
+        glow: 'rgba(110, 231, 183, 0.6)',
+      }
+    case 'warning':
+      return {
+        start: 'rgba(245, 158, 11, 1)',
+        middle: 'rgba(251, 191, 36, 0.8)',
+        end: 'rgba(245, 158, 11, 0.3)',
+        glow: 'rgba(252, 211, 77, 0.6)',
+      }
+    case 'danger':
+      return {
+        start: 'rgba(239, 68, 68, 1)',
+        middle: 'rgba(248, 113, 113, 0.8)',
+        end: 'rgba(239, 68, 68, 0.3)',
+        glow: 'rgba(252, 165, 165, 0.6)',
+      }
+    case 'info':
+      return {
+        start: 'rgba(14, 165, 233, 1)',
+        middle: 'rgba(56, 189, 248, 0.8)',
+        end: 'rgba(14, 165, 233, 0.3)',
+        glow: 'rgba(125, 211, 252, 0.6)',
+      }
+    default:
+      return {
+        start: 'rgba(71, 85, 105, 1)',
+        middle: 'rgba(100, 116, 139, 0.8)',
+        end: 'rgba(71, 85, 105, 0.3)',
+        glow: 'rgba(148, 163, 184, 0.6)',
+      }
+  }
+}
+
 function variantClasses(variant: AnnouncementVariant) {
   switch (variant) {
     case 'success':
@@ -168,11 +208,182 @@ export default function AnnouncementBanner({
       className={`relative overflow-hidden border-slate-800/60 shadow-lg shadow-slate-900/50 ${className}`}
       hover={false}
     >
-      {/* Accent bar - mais espessa e com gradiente suave */}
-      <div className={`absolute inset-y-0 left-0 w-1.5 bg-gradient-to-b ${v.bar} opacity-80`} />
+      {/* Accent bar animada com efeito líquido */}
+      <div className="absolute inset-y-0 left-0 w-2.5 overflow-hidden">
+        <div 
+          className="absolute inset-0"
+          style={{
+            background: `linear-gradient(to bottom, 
+              ${getGradientColors(item.variant ?? 'info').start} 0%,
+              ${getGradientColors(item.variant ?? 'info').middle} 50%,
+              ${getGradientColors(item.variant ?? 'info').end} 100%)`,
+            animation: 'liquidFlow 3s ease-in-out infinite',
+            filter: 'blur(0.5px)',
+            boxShadow: `0 0 10px ${getGradientColors(item.variant ?? 'info').glow}, 0 0 20px ${getGradientColors(item.variant ?? 'info').glow}`,
+          }}
+        />
+        {/* Brilho adicional para efeito líquido */}
+        <div 
+          className="absolute inset-0"
+          style={{
+            background: `linear-gradient(to bottom, 
+              transparent 0%,
+              ${getGradientColors(item.variant ?? 'info').glow} 30%,
+              ${getGradientColors(item.variant ?? 'info').glow} 70%,
+              transparent 100%)`,
+            animation: 'liquidGlow 2.5s ease-in-out infinite',
+            animationDelay: '0.5s',
+            filter: 'blur(1px)',
+          }}
+        />
+        
+        {/* Gotas caindo - diferentes tamanhos e velocidades */}
+        {[...Array(5)].map((_, i) => {
+          const size = 3 + i * 1.5
+          const speed = 2.5 + i * 0.4
+          const delay = i * 0.6
+          const position = i % 3 === 0 ? '5%' : i % 3 === 1 ? '45%' : '85%'
+          const sway = i % 2 === 0 ? '1px' : '-1px'
+          
+          return (
+            <div
+              key={i}
+              className="absolute rounded-full"
+              style={{
+                width: `${size}px`,
+                height: `${size * 1.5}px`,
+                background: `radial-gradient(ellipse at center, ${getGradientColors(item.variant ?? 'info').glow} 0%, ${getGradientColors(item.variant ?? 'info').start} 100%)`,
+                boxShadow: `0 0 ${size * 1.5}px ${getGradientColors(item.variant ?? 'info').glow}, inset 0 0 ${size}px ${getGradientColors(item.variant ?? 'info').glow}`,
+                animation: `dropFall${i} ${speed}s linear infinite`,
+                animationDelay: `${delay}s`,
+                left: position,
+                opacity: 0.9,
+                filter: 'blur(0.3px)',
+              }}
+            />
+          )
+        })}
+        
+        {/* Gotas pequenas que se formam no topo */}
+        {[...Array(3)].map((_, i) => (
+          <div
+            key={`top-${i}`}
+            className="absolute top-0 rounded-full"
+            style={{
+              width: `${2 + i}px`,
+              height: `${3 + i * 1.5}px`,
+              background: getGradientColors(item.variant ?? 'info').glow,
+              boxShadow: `0 0 ${3 + i}px ${getGradientColors(item.variant ?? 'info').glow}`,
+              animation: `dropForm ${2 + i * 0.3}s ease-out infinite`,
+              animationDelay: `${i * 1.2}s`,
+              left: `${20 + i * 30}%`,
+              opacity: 0.7,
+            }}
+          />
+        ))}
+      </div>
       
       {/* Background gradient sutil */}
       <div className="absolute inset-0 bg-gradient-to-r from-slate-900/40 via-transparent to-transparent opacity-50 pointer-events-none" />
+      
+      {/* CSS Animations */}
+      <style jsx>{`
+        @keyframes liquidFlow {
+          0% {
+            transform: translateY(-20px) scaleY(1.05);
+            opacity: 0.85;
+          }
+          25% {
+            transform: translateY(-5px) scaleY(1.1);
+            opacity: 1;
+          }
+          50% {
+            transform: translateY(10px) scaleY(1.05);
+            opacity: 0.95;
+          }
+          75% {
+            transform: translateY(-5px) scaleY(1.08);
+            opacity: 1;
+          }
+          100% {
+            transform: translateY(-20px) scaleY(1.05);
+            opacity: 0.85;
+          }
+        }
+        @keyframes liquidGlow {
+          0% {
+            opacity: 0.3;
+            transform: translateY(-30px) scaleY(1.2);
+          }
+          33% {
+            opacity: 0.7;
+            transform: translateY(0px) scaleY(1);
+          }
+          66% {
+            opacity: 0.8;
+            transform: translateY(20px) scaleY(0.9);
+          }
+          100% {
+            opacity: 0.3;
+            transform: translateY(-30px) scaleY(1.2);
+          }
+        }
+        @keyframes dropFall0 {
+          0% { top: -15px; opacity: 0; transform: scale(0.5) translateX(0); }
+          5% { opacity: 1; transform: scale(1) translateX(0); }
+          50% { transform: scale(1.1) translateX(1px); }
+          95% { opacity: 1; transform: scale(0.9) translateX(0); }
+          100% { top: 100%; opacity: 0; transform: scale(0.3) translateX(0); }
+        }
+        @keyframes dropFall1 {
+          0% { top: -15px; opacity: 0; transform: scale(0.5) translateX(0); }
+          5% { opacity: 1; transform: scale(1) translateX(0); }
+          50% { transform: scale(1.1) translateX(-1px); }
+          95% { opacity: 1; transform: scale(0.9) translateX(0); }
+          100% { top: 100%; opacity: 0; transform: scale(0.3) translateX(0); }
+        }
+        @keyframes dropFall2 {
+          0% { top: -15px; opacity: 0; transform: scale(0.5) translateX(0); }
+          5% { opacity: 1; transform: scale(1) translateX(0); }
+          50% { transform: scale(1.1) translateX(1px); }
+          95% { opacity: 1; transform: scale(0.9) translateX(0); }
+          100% { top: 100%; opacity: 0; transform: scale(0.3) translateX(0); }
+        }
+        @keyframes dropFall3 {
+          0% { top: -15px; opacity: 0; transform: scale(0.5) translateX(0); }
+          5% { opacity: 1; transform: scale(1) translateX(0); }
+          50% { transform: scale(1.1) translateX(-1px); }
+          95% { opacity: 1; transform: scale(0.9) translateX(0); }
+          100% { top: 100%; opacity: 0; transform: scale(0.3) translateX(0); }
+        }
+        @keyframes dropFall4 {
+          0% { top: -15px; opacity: 0; transform: scale(0.5) translateX(0); }
+          5% { opacity: 1; transform: scale(1) translateX(0); }
+          50% { transform: scale(1.1) translateX(1px); }
+          95% { opacity: 1; transform: scale(0.9) translateX(0); }
+          100% { top: 100%; opacity: 0; transform: scale(0.3) translateX(0); }
+        }
+        @keyframes dropForm {
+          0% {
+            top: 0;
+            opacity: 0;
+            transform: scale(0);
+          }
+          30% {
+            opacity: 1;
+            transform: scale(1.2);
+          }
+          60% {
+            opacity: 0.8;
+            transform: scale(1);
+          }
+          100% {
+            top: 8px;
+            opacity: 0;
+            transform: scale(0.8);
+          }
+        }
+      `}</style>
       
       <div
         className={`relative p-5 md:p-6 transition-opacity duration-300 ${

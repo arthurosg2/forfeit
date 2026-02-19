@@ -162,7 +162,7 @@ export default function ForgotPasswordPage() {
         {/* Back to Login */}
         <div className="mt-6 text-center">
           <button
-            onClick={() => router.push('/login')}
+            onClick={() => router.push('/auth/signin')}
             className="text-sm text-gray-400 hover:text-red-500 font-medium transition-colors inline-flex items-center gap-2 group"
           >
             <svg 

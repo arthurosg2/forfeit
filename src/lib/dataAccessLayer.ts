@@ -93,9 +93,9 @@ export async function signIn(type: string, { email, password, headersList }: { e
     if (!user) {
       throw new Error('Invalid credentials.');
     }
-    if (!user.isVerified) {
-      throw new Error('Email not verified.');
-    }
+    //if (!user.isVerified) {
+    //  throw new Error('Email not verified.');
+    //}
 
     console.log(password, user.password);
     const [salt, hashSalvo] = user.password.split(':');

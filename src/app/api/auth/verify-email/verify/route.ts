@@ -15,7 +15,7 @@ export async function GET(req: NextRequest) {
     const token = URL.searchParams.get('token');
     
     if (!token) {
-      return NextResponse.redirect(`${req.nextUrl.origin}/login?error=token_missing`, { status: 303 });
+      return NextResponse.redirect(`${req.nextUrl.origin}/auth/signin?error=token_missing`, { status: 303 });
     }
     
     const tokenHashed = crypto.createHash("sha256").update(token).digest("hex");
@@ -50,6 +50,6 @@ export async function GET(req: NextRequest) {
     
   } catch (error) {
     console.log('Error in GET /api/auth/verifyEmail/verify:', error);
-    return NextResponse.redirect(`${req.nextUrl.origin}/login?error=verification_failed`, { status: 303 });
+    return NextResponse.redirect(`${req.nextUrl.origin}/auth/signin?error=verification_failed`, { status: 303 });
   }
 }

@@ -55,7 +55,7 @@ function Recover() {
 
       if (response.success) {
         setMessage(response.message || 'Senha atualizada com sucesso!');
-        setTimeout(() => router.push('/login'), 3000);
+        setTimeout(() => router.push('/auth/signin'), 3000);
       } else {
         setError(response.message || 'Erro ao atualizar senha.');
       }
@@ -98,7 +98,7 @@ function Recover() {
             <h1 className="text-3xl font-bold bg-gradient-to-r from-slate-100 to-slate-300 bg-clip-text text-transparent mb-3">Token Não Encontrado</h1>
             <p className="text-slate-400 mb-8 text-sm leading-relaxed">O link de redefinição de senha é inválido.</p>
             <button
-              onClick={() => router.push('/login/recover')}
+              onClick={() => router.push('/auth/signin/recover/request')}
               className="w-full py-4 px-6 bg-gradient-to-r from-rose-600 via-rose-500 to-red-600 text-white font-semibold rounded-2xl hover:shadow-lg hover:shadow-rose-500/50 transition-all duration-300 transform hover:scale-[1.02] active:scale-[0.98] hover:from-rose-500 hover:via-rose-400 hover:to-red-500"
             >
               Solicitar novo link
@@ -327,8 +327,8 @@ function Recover() {
 
         {/* Back to Login */}
         <div className="mt-8 text-center">
-          <button
-            onClick={() => router.push('/login')}
+            <button
+              onClick={() => router.push('/auth/signin')}
             className="text-sm text-slate-400 hover:text-cyan-400 font-medium transition-all duration-200 inline-flex items-center gap-2 group"
           >
             <svg className="w-4 h-4 transition-transform group-hover:-translate-x-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">

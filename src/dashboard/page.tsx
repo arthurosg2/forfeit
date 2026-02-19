@@ -10,5 +10,5 @@ export default async function DashboardPage() {
             return <Board/>
         }
         
-        redirect('/signIn')
+        redirect('/auth/signin')
 }

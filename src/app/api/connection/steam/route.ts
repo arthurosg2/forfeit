@@ -9,7 +9,7 @@ export async function GET(req: NextRequest) {
         const url = req.nextUrl;
         const openId = url.searchParams.get('openid.claimed_id');
         const steamId = openId!.split('/').pop();
-        const sessionId = req.cookies.get('sessionId')!.value;
+        const sessionId = req.cookies.get('session_id')?.value;
 
         const getSteamPlayerSummariesUrl = `https://api.steampowered.com/ISteamUser/GetPlayerSummaries/v0002/?key=${process.env.STEAM_WEB_API_KEY}&steamids=${steamId}`
         const getSteamPlayerBansUrl = `https://api.steampowered.com/ISteamUser/GetPlayerBans/v1/?key=${process.env.STEAM_WEB_API_KEY}&steamids=${steamId}`
@@ -22,6 +22,10 @@ export async function GET(req: NextRequest) {
 
         console.log('Steam OpenID:', openId);
         console.log('Session ID:', sessionId);
+        
+        if (!sessionId) {
+            return NextResponse.redirect(`${req.nextUrl.origin}/auth/signin`);
+        }
         
         const decryptedSession = await decrypt(sessionId);
         
