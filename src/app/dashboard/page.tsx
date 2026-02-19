@@ -7,7 +7,7 @@ export default async function DashboardPage() {
     const session = await verifySession()
         console.log('Session found ');
         if (session){
-            return <Board/>
+            return <Board session={session} />
         }
         
         redirect('/auth/signin')

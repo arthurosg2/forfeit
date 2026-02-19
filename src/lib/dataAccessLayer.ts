@@ -18,13 +18,24 @@ export async function verifySession() {
     const sessionId = sessionPayload!.sessionId;
 
 
-    const exist = await prisma.userSessions.findUnique({
+    const session = await prisma.userSessions.findUnique({
         where: { id: sessionId },
-        // include: { user: true },
+        include: {
+          user: {
+            select: {
+              id: true,
+              email: true,
+            }
+          }
+        }
     })
     // console.log('Session exists:', exist);
+    
+    if (!session) {
+      return false
+    }
 
-    return exist
+    return { id: session.user.id, email: session.user.email }
   }catch (error) {
     throw error;
   }

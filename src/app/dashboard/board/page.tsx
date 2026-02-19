@@ -72,7 +72,7 @@ const tournaments = [
 // Para testar: mude para true para ver o card "nunca apostou"
 const userNeverBet = false
 
-export default function Board() {
+export default function Board({ session }: { session: any }) {
   const [streakClaimed, setStreakClaimed] = useState(false)
   
   // Se nunca apostou, automaticamente não tem apostas ativas
