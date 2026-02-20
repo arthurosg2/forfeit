@@ -9,7 +9,7 @@ export async function POST(req: NextRequest) {
   try {
     const session = await verifySession()
 
-    if (!session || !session.userId) {
+    if (!session || !session.id) {
       return NextResponse.json({ error: 'Não autorizado' }, { status: 401 })
     }
 
@@ -21,7 +21,7 @@ export async function POST(req: NextRequest) {
 
     // Buscar usuário
     const user = await prisma.users.findUnique({
-      where: { id: session.userId },
+      where: { id: session.id },
     })
 
     if (!user) {

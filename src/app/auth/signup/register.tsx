@@ -114,7 +114,7 @@ export default function RegisterPage() {
         )
 
         if (result.success) {
-          router.push('/')
+          router.push('/dashboard')
         } else {
           setMessage(result.message)
         }

@@ -12,6 +12,7 @@ import Card from '@/components/ui/Card'
 import Badge from '@/components/ui/Badge'
 import Button from '@/components/ui/Button'
 import { demoAnnouncements } from '@/lib/demoAnnouncements'
+import { useSession } from '../SessionProvider'
 
 // Mock Data
 const dailyStreak = {
@@ -73,7 +74,8 @@ const tournaments = [
 // Para testar: mude para true para ver o card "nunca apostou"
 const userNeverBet = false
 
-export default function Board({ session }: { session: any }) {
+export default function Board() {
+  const session = useSession()
   const [streakClaimed, setStreakClaimed] = useState(false)
   
   // Se nunca apostou, automaticamente não tem apostas ativas
@@ -92,12 +94,11 @@ export default function Board({ session }: { session: any }) {
         {/* Email Verification Banner - Mostrar quando email não verificado */}
         <div className="mb-6">
           <EmailVerificationBanner 
-            email="player123@email.com"
-            isVerified={false}
+            email={session.email}
+            isVerified={session.isVerified}
             onResendEmail={() => alert('Email de verificação reenviado!')}
           />
         </div>
-        
         {/* Announcement Banner */}
         <div className="mb-6">
           <AnnouncementBanner items={demoAnnouncements} />
