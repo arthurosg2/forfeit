@@ -15,7 +15,7 @@ export async function login (email: string, password: string) {
     const session = await signIn('credentials', { email, password, headersList });
     console.log('Login session:', session);
     
-    const encryptedSession = await encrypt({ sessionId: session.sessionId, email: email, userId: session.userId, expiresAt: session.expiry });
+    const encryptedSession = await encrypt({ sessionId: session.sessionId, expiresAt: session.expiry });
     
     await cookieStore.set('session_id', encryptedSession, {
       httpOnly: true,
@@ -27,7 +27,7 @@ export async function login (email: string, password: string) {
 
     if (oauthexe) {
       const code = JSON.parse(oauthexe.value).code;
-      const registeredCode = await registerUserAuthexe(session.userId, code);
+      const registeredCode = await registerUserAuthexe(session.sessionId, code);
       return { success: true, message: 'Login successful', deepLink: "forfeittracker://auth/callback?code=" + code, status: 200  };
     }
     return { success: true, message: 'Login successful.', status: 200 };

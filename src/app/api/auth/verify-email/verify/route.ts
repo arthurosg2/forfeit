@@ -22,24 +22,6 @@ export async function GET(req: NextRequest) {
 
     const dataTokenCVE = await recoverTokenCVE(tokenHashed);
     console.log('Data Token CVE:', dataTokenCVE);
-    
-    const session = await createSessionWithoutPassword(dataTokenCVE.user.id, req.headers);
-    
-    // Encripta e salva a sessão no cookie
-    const cookieStore = await cookies();
-    const encryptedSession = await encrypt({ 
-      sessionId: session.id.toString(), 
-      email: dataTokenCVE.user.email, 
-      userId: session.userId, 
-      expiresAt: session.expiresAt 
-    });
-    
-    cookieStore.set('session_id', encryptedSession, {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === 'production',
-      sameSite: 'lax',
-      maxAge: Math.floor((session.expiresAt.getTime() - new Date().getTime()) / 1000),
-    });
 
     if (!await updateVerifyAndTokenCVE(dataTokenCVE)) {
       return NextResponse.json({ error: 'Failed to verify email.' }, { status: 500 });

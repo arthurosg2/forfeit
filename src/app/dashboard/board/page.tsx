@@ -1,6 +1,6 @@
 'use client'
 
-import React from 'react'
+import React, { useState } from 'react'
 import { usePathname } from 'next/navigation'
 import Image from 'next/image'
 import Link from 'next/link'
@@ -14,6 +14,7 @@ import Card from '@/components/ui/Card'
 import Badge from '@/components/ui/Badge'
 import Button from '@/components/ui/Button'
 import { demoAnnouncements } from '@/lib/demoAnnouncements'
+import { useSession } from '../SessionProvider'
 
 // Mock Data
 const activeBets = [
@@ -65,6 +66,9 @@ const userNeverBet = false
 export default function Board() {
   const pathname = usePathname()
   const basePath = pathname?.startsWith('/demo') ? '/demo' : '/dashboard'
+  const session = useSession()
+  const [streakClaimed, setStreakClaimed] = useState(false)
+
   const userActiveBets = userNeverBet ? [] : activeBets
 
   return (
@@ -81,12 +85,11 @@ export default function Board() {
         {/* Email Verification Banner - Mostrar quando email não verificado */}
         <div className="mb-6">
           <EmailVerificationBanner 
-            email="player123@email.com"
-            isVerified={false}
+            email={session.email}
+            isVerified={session.isVerified}
             onResendEmail={() => alert('Email de verificação reenviado!')}
           />
         </div>
-        
         {/* Announcement Banner */}
         <div className="mb-6">
           <AnnouncementBanner items={demoAnnouncements} />

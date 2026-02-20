@@ -12,6 +12,7 @@ import Card from '@/components/ui/Card'
 import Badge from '@/components/ui/Badge'
 import Button from '@/components/ui/Button'
 import { demoAnnouncements } from '@/lib/demoAnnouncements'
+import { useSession } from '../SessionProvider'
 
 // Mock user data
 const userData = {
@@ -72,6 +73,7 @@ const recentActivity = [
 ]
 
 export default function ProfilePage() {
+  const session = useSession()
   const [activeTab, setActiveTab] = useState<'overview' | 'stats' | 'achievements' | 'games'>('overview')
 
   return (
@@ -86,8 +88,8 @@ export default function ProfilePage() {
           {/* Email Verification Banner */}
           <div className="mb-6">
             <EmailVerificationBanner 
-              email={userData.email}
-              isVerified={false}
+              email={session.email}
+              isVerified={session.isVerified}
               onResendEmail={() => alert('Email de verificação reenviado!')}
             />
           </div>

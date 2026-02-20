@@ -18,13 +18,27 @@ export async function verifySession() {
     const sessionId = sessionPayload!.sessionId;
 
 
-    const exist = await prisma.userSessions.findUnique({
+    const session = await prisma.userSessions.findUnique({
         where: { id: sessionId },
-        // include: { user: true },
+        include: {
+          user: {
+            select: {
+              id: true,
+              userName: true,
+              fullName: true,
+              email: true,
+              isVerified: true
+            }
+          }
+        }
     })
     // console.log('Session exists:', exist);
+    
+    if (!session) {
+      return false
+    }
 
-    return exist
+    return { id: session.user.id, email: session.user.email, fullName: session.user.fullName, userName: session.user.userName, isVerified: session.user.isVerified };
   }catch (error) {
     throw error;
   }
@@ -105,18 +119,24 @@ export async function signIn(type: string, { email, password, headersList }: { e
       }
     }); 
     console.log(session);
-    return {sessionId: session.id, userId: session.userId, expiry: session.expiresAt};
+    return {sessionId: session.id, expiry: session.expiresAt};
   }catch (error) {
     throw error;
   }
 }
 
-export async function registerUserAuthexe(userId: number, code: string): Promise<string> {
+export async function registerUserAuthexe(sessionId: string, code: string): Promise<string> {
+
+  const userId = await prisma.userSessions.findUnique({
+    where: { id: sessionId },
+    select: { userId: true }
+  });
+
   const registered = await prisma.oAuthExe.update({
     where: { code: code }, // id ou outro campo único
     data: {
       status: "pending",
-      userId: userId,
+      userId: userId!.userId,
     }
   });
 
