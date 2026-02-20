@@ -3,36 +3,33 @@
 import { useState, useEffect } from 'react'
 import Link from 'next/link'
 import Image from 'next/image'
+import dynamic from 'next/dynamic'
 import Header from '@/components/Header'
-import Footer from '@/components/Footer'
+const Footer = dynamic(() => import('@/components/Footer'), { ssr: true })
 import Card from '@/components/ui/Card'
 import Button from '@/components/ui/Button'
 import Badge from '@/components/ui/Badge'
 
-const heroImages = [
-  '/images/valorant/thumbbig-1370812.webp',
-  '/images/lol/jinx-lol-arcane-765@5@l-thumb.jpg',
-  '/images/cs2/thumbbig-1183755.webp',
-  '/images/valorant/thumb-1920-354904.jpeg',
-  '/images/lol/kaisa-lol-685@5@l-thumb.jpg',
-]
+// Ultra HD images (únicas) para os banners principais - apenas 3 imagens
+const ULTRA_VALORANT = '/images/ultra hd/jinx-vi-arcane-5k-5120x2880-19980.jpg'
+const ULTRA_LOL = '/images/ultra hd/dark-star-league-of-5120x2880-20209.jpg'
+const ULTRA_CS2 = '/images/ultra hd/csgowallpaper_373514964365_1696530009_248077988619.jpg'
 
+// Banner principal rotativo da home (3 imagens)
+const heroImages = [ULTRA_VALORANT, ULTRA_LOL, ULTRA_CS2]
+
+// Posição focal de cada imagem do hero
+const heroImagePositions: Record<string, string> = {
+  [ULTRA_VALORANT]: 'object-[center_40%]',
+  [ULTRA_LOL]: 'object-center',
+  [ULTRA_CS2]: 'object-center',
+}
+
+// Banners dos cards de jogos (usando apenas as 3 imagens principais, sem os banners gerais)
 const gameImages = {
-  valorant: [
-    '/images/valorant/thumbbig-1370812.webp',
-    '/images/valorant/thumb-1920-354904.jpeg',
-    '/images/valorant/thumbbig-1321613.webp',
-  ],
-  lol: [
-    '/images/lol/jinx-lol-arcane-765@5@l-thumb.jpg',
-    '/images/lol/kaisa-lol-685@5@l-thumb.jpg',
-    '/images/lol/ahri-lol-spirit-blossom-681@5@l-thumb.jpg',
-  ],
-  cs2: [
-    '/images/cs2/thumbbig-1183755.webp',
-    '/images/cs2/thumbbig-1152282.webp',
-    '/images/cs2/ct.webp',
-  ],
+  valorant: [ULTRA_VALORANT, ULTRA_LOL, ULTRA_CS2],
+  lol: [ULTRA_LOL, ULTRA_VALORANT, ULTRA_CS2],
+  cs2: [ULTRA_CS2, ULTRA_VALORANT, ULTRA_LOL],
 }
 
 const stats = [
@@ -147,8 +144,19 @@ export default function Home() {
       {/* Hero Section */}
       <section className="relative min-h-[90vh] flex items-center justify-center overflow-hidden">
         {heroImages.map((img, index) => (
-          <div key={img} className={`absolute inset-0 transition-opacity duration-1000 ${index === heroIndex ? 'opacity-100' : 'opacity-0'}`}>
-            <Image src={img} alt="Hero background" fill className="object-cover" priority={index === 0} />
+          <div
+            key={img}
+            className={`absolute inset-0 transition-opacity duration-1000 ${index === heroIndex ? 'opacity-100' : 'opacity-0'}`}
+          >
+            <Image
+              src={img}
+              alt="Hero background"
+              fill
+              className={`object-cover ${heroImagePositions[img] ?? 'object-center'}`}
+              priority={index === 0}
+              sizes="100vw"
+              quality={index === 0 ? 85 : 75}
+            />
           </div>
         ))}
         
@@ -387,7 +395,7 @@ export default function Home() {
                   <div className="relative h-56 overflow-hidden">
                     {game.images.map((img, imgIndex) => (
                       <div key={img} className={`absolute inset-0 transition-opacity duration-700 ${imgIndex === game.currentIndex ? 'opacity-100' : 'opacity-0'}`}>
-                        <Image src={img} alt={game.title} fill className="object-cover group-hover:scale-110 transition-transform duration-500" />
+                        <Image src={img} alt={game.title} fill className="object-cover group-hover:scale-110 transition-transform duration-500" sizes="(max-width: 768px) 100vw, 33vw" quality={85} />
                       </div>
                     ))}
                     <div className="absolute inset-0 bg-gradient-to-t from-slate-900 via-slate-900/20 to-transparent" />
@@ -584,7 +592,7 @@ export default function Home() {
         {/* CTA Section */}
         <section className="relative overflow-hidden rounded-3xl">
           <div className="absolute inset-0">
-            <Image src="/images/cs2/thumbbig-1183755.webp" alt="CTA Background" fill className="object-cover" />
+            <Image src={ULTRA_CS2} alt="CTA Background" fill className="object-cover" sizes="100vw" loading="lazy" quality={80} />
             <div className="absolute inset-0 bg-gradient-to-r from-slate-950/95 via-slate-950/85 to-slate-950/95" />
           </div>
           

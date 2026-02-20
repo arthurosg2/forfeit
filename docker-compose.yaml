@@ -4,19 +4,24 @@ services:
       context: .
       dockerfile: ./.docker/plataform/dockerFile
     container_name: forfeit_webpla_next.js
+    restart: unless-stopped
     ports:
       - "3000:3000"
     volumes:
       - .:/forfeit_webpla_next.js
     env_file:
       - .env
+    environment:
+      - DATABASE_URL=mysql://root:forfeit@mysql:3306/forfeit
+      - HOSTNAME=0.0.0.0
     depends_on:
       mysql:
         condition: service_healthy
     command: >
       sh -c "npm install &&
+             npx prisma generate &&
              npx prisma db push --force-reset &&
-             npm run dev"
+             npm run dev -- --hostname 0.0.0.0"
     networks:
       - forfeit-network
 
@@ -39,7 +44,8 @@ services:
       test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
       interval: 5s
       retries: 10
-      timeout: 3s
+      timeout: 5s
+      start_period: 15s
 
 networks:
   forfeit-network:

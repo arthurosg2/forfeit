@@ -7,6 +7,7 @@ import HeaderLogged from '@/components/HeaderLogged'
 import Sidebar from '@/components/Sidebar'
 import Footer from '@/components/Footer'
 import AnnouncementBanner from '@/components/AnnouncementBanner'
+import EmailVerificationBanner from '@/components/EmailVerificationBanner'
 import Card from '@/components/ui/Card'
 import Button from '@/components/ui/Button'
 import Badge from '@/components/ui/Badge'
@@ -89,7 +90,14 @@ export default function ShopPage() {
         <HeaderLogged />
 
         <main className="flex-1 px-6 py-6 overflow-y-auto">
-          <div className="max-w-7xl mx-auto">
+          <div className="max-w-6xl mx-auto">
+            <div className="mb-6">
+              <EmailVerificationBanner
+                email="player123@email.com"
+                isVerified={false}
+                onResendEmail={() => alert('Email de verificação reenviado!')}
+              />
+            </div>
             {/* Announcement Banner */}
             <div className="mb-6">
               <AnnouncementBanner items={demoAnnouncements} />
@@ -131,6 +139,9 @@ export default function ShopPage() {
                       alt={card.name}
                       fill
                       className="object-cover"
+                      sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                      quality={85}
+                      loading="lazy"
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-slate-900 via-slate-900/50 to-transparent" />
                     {card.popular && (

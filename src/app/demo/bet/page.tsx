@@ -1,7 +1,5 @@
-'use client'
+import { redirect } from 'next/navigation'
 
-import BetPage from '@/app/dashboard/bet/page'
-
-export default function DemoBetPage() {
-  return <BetPage />
+export default function DemoBetRedirect() {
+  redirect('/demo/valorant/bet')
 }

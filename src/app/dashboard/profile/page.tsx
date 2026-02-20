@@ -82,6 +82,7 @@ export default function ProfilePage() {
         <HeaderLogged />
 
         <main className="flex-1 px-6 py-6 overflow-y-auto">
+          <div className="max-w-6xl mx-auto">
           {/* Email Verification Banner */}
           <div className="mb-6">
             <EmailVerificationBanner 
@@ -221,16 +222,12 @@ export default function ProfilePage() {
                     <p className="text-gray-400 text-sm">Saldo Disponível</p>
                     <p className="text-3xl font-bold text-white">R$ {walletData.balance.toFixed(2)}</p>
                   </div>
-                  <div className="flex items-center justify-between">
-                    <span className="text-gray-400">Tokens</span>
-                    <span className="text-yellow-400 font-bold">🎫 {walletData.tokens}</span>
-                  </div>
                 </div>
                 <div className="mt-4 flex gap-2">
-                  <Link href="/deposit" className="flex-1">
+                  <Link href="/dashboard/deposit" className="flex-1">
                     <Button className="w-full" size="sm">Depositar</Button>
                   </Link>
-                  <Link href="/withdraw" className="flex-1">
+                  <Link href="/dashboard/withdraw" className="flex-1">
                     <Button variant="outline" className="w-full" size="sm">Sacar</Button>
                   </Link>
                 </div>
@@ -366,7 +363,7 @@ export default function ProfilePage() {
               {connectedGames.map((game) => (
                 <Card key={game.id} className="overflow-hidden">
                   <div className="relative h-32">
-                    <Image src={game.image} alt={game.name} fill className="object-cover" />
+                    <Image src={game.image} alt={game.name} fill className="object-cover" sizes="(max-width: 768px) 100vw, 33vw" quality={85} loading="lazy" />
                     <div className="absolute inset-0 bg-gradient-to-t from-slate-900 via-slate-900/50 to-transparent" />
                     <div className="absolute top-3 right-3">
                       <Badge variant={game.connected ? 'success' : 'default'}>
@@ -402,6 +399,7 @@ export default function ProfilePage() {
               ))}
             </div>
           )}
+          </div>
         </main>
 
         <Footer />

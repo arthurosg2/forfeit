@@ -215,10 +215,10 @@ export default function ProfilePage() {
                   </div>
                 </div>
                 <div className="mt-4 flex gap-2">
-                  <Link href="/deposit" className="flex-1">
+                  <Link href="/dashboard/deposit" className="flex-1">
                     <Button className="w-full" size="sm">Depositar</Button>
                   </Link>
-                  <Link href="/withdraw" className="flex-1">
+                  <Link href="/dashboard/withdraw" className="flex-1">
                     <Button variant="outline" className="w-full" size="sm">Sacar</Button>
                   </Link>
                 </div>

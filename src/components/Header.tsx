@@ -27,7 +27,6 @@ export default function Header() {
 
   const navLinks = [
     { href: '/games', label: 'Jogos' },
-    { href: '/dashboard/bet', label: 'Bet' },
     { href: '/how-it-works', label: 'Como Funciona' },
     { 
       label: 'Sobre', 

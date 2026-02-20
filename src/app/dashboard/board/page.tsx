@@ -1,37 +1,26 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import React from 'react'
+import { usePathname } from 'next/navigation'
 import Image from 'next/image'
 import Link from 'next/link'
+import dynamic from 'next/dynamic'
 import HeaderLogged from '@/components/HeaderLogged'
 import Sidebar from '@/components/Sidebar'
-import Footer from '@/components/Footer'
 import AnnouncementBanner from '@/components/AnnouncementBanner'
 import EmailVerificationBanner from '@/components/EmailVerificationBanner'
+const Footer = dynamic(() => import('@/components/Footer'), { ssr: true })
 import Card from '@/components/ui/Card'
 import Badge from '@/components/ui/Badge'
 import Button from '@/components/ui/Button'
 import { demoAnnouncements } from '@/lib/demoAnnouncements'
 
 // Mock Data
-const dailyStreak = {
-  currentDay: 2,
-  rewards: [
-    { day: 1, claimed: true, reward: '5 tokens' },
-    { day: 2, claimed: false, reward: '10 tokens', isToday: true },
-    { day: 3, claimed: false, reward: 'R$ 5,00' },
-    { day: 4, claimed: false, reward: '15 tokens' },
-    { day: 5, claimed: false, reward: 'R$ 10,00' },
-    { day: 6, claimed: false, reward: '25 tokens' },
-    { day: 7, claimed: false, reward: 'R$ 25,00' },
-  ]
-}
-
 const activeBets = [
   {
     id: '1',
     game: 'VALORANT',
-    gameImage: '/images/valorant/thumbbig-1370812.webp',
+    gameImage: '/images/ultra hd/jinx-vi-arcane-5k-5120x2880-19980.jpg',
     mode: 'Competitive',
     challenge: 'Vencer partida',
     amount: 10,
@@ -42,7 +31,7 @@ const activeBets = [
   {
     id: '2',
     game: 'League of Legends',
-    gameImage: '/images/lol/jinx-lol-arcane-765@5@l-thumb.jpg',
+    gameImage: '/images/ultra hd/dark-star-league-of-5120x2880-20209.jpg',
     mode: 'Ranked Solo',
     challenge: 'KDA positivo',
     amount: 25,
@@ -74,9 +63,8 @@ const tournaments = [
 const userNeverBet = false
 
 export default function Board() {
-  const [streakClaimed, setStreakClaimed] = useState(false)
-  
-  // Se nunca apostou, automaticamente não tem apostas ativas
+  const pathname = usePathname()
+  const basePath = pathname?.startsWith('/demo') ? '/demo' : '/dashboard'
   const userActiveBets = userNeverBet ? [] : activeBets
 
   return (
@@ -89,6 +77,7 @@ export default function Board() {
         <HeaderLogged />
 
         <main className="flex-1 px-6 py-6 overflow-y-auto">
+          <div className="max-w-6xl mx-auto">
         {/* Email Verification Banner - Mostrar quando email não verificado */}
         <div className="mb-6">
           <EmailVerificationBanner 
@@ -103,9 +92,9 @@ export default function Board() {
           <AnnouncementBanner items={demoAnnouncements} />
         </div>
 
-        {/* Quick Action - Bet */}
+        {/* Quick Action - Deduce */}
         <div className="mb-6">
-          <Link href="/demo/bet">
+          <Link href={`${basePath}/valorant/bet`}>
             <Card className="p-6 bg-gradient-to-r from-sky-500/10 via-cyan-500/10 to-blue-500/10 border-sky-500/30 hover:border-sky-500/50 transition-all cursor-pointer" hover>
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-4">
@@ -113,7 +102,7 @@ export default function Board() {
                     🎯
                   </div>
                   <div>
-                    <h2 className="text-2xl font-bold text-white mb-1">Bet</h2>
+                    <h2 className="text-2xl font-bold text-white mb-1">Deduce</h2>
                     <p className="text-gray-400">Faça suas apostas e ganhe recompensas</p>
                   </div>
                 </div>
@@ -128,56 +117,8 @@ export default function Board() {
           </Link>
         </div>
 
-        {/* Top Section - Streak & Quick Actions */}
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
-          {/* Daily Streak */}
-          <Card className="lg:col-span-2 p-6 bg-gradient-to-br from-slate-800/50 to-slate-900/50">
-            <div className="flex items-center justify-between mb-4">
-              <div>
-                <h2 className="text-xl font-bold text-white flex items-center gap-2">
-                  🔥 Sequência Diária
-                </h2>
-                <p className="text-gray-400 text-sm">Jogue todos os dias e ganhe recompensas!</p>
-              </div>
-              <Button 
-                size="sm" 
-                disabled={streakClaimed}
-                onClick={() => setStreakClaimed(true)}
-                className={streakClaimed ? 'opacity-50' : 'animate-pulse'}
-              >
-                {streakClaimed ? 'Resgatado!' : 'Resgatar'}
-              </Button>
-            </div>
-
-            <div className="flex items-center justify-between gap-2 overflow-x-auto pb-2">
-              {dailyStreak.rewards.map((day, index) => (
-                <div
-                  key={day.day}
-                  className={`flex flex-col items-center min-w-[70px] p-3 rounded-xl border-2 transition-all ${
-                    day.claimed
-                      ? 'bg-green-500/10 border-green-500/30'
-                      : day.isToday
-                      ? 'bg-sky-500/10 border-sky-500 shadow-lg shadow-sky-500/20'
-                      : 'bg-slate-800/50 border-slate-700'
-                  }`}
-                >
-                  <span className={`text-xs font-medium mb-1 ${day.isToday ? 'text-sky-400' : 'text-gray-500'}`}>
-                    {day.isToday ? 'Hoje' : `Dia ${day.day}`}
-                  </span>
-                  <div className={`w-10 h-10 rounded-full flex items-center justify-center text-lg mb-1 ${
-                    day.claimed ? 'bg-green-500' : day.isToday ? 'bg-sky-500' : 'bg-slate-700'
-                  }`}>
-                    {day.claimed ? '✓' : day.isToday ? '🎁' : '🔒'}
-                  </div>
-                  <span className={`text-xs text-center ${day.claimed ? 'text-green-400' : day.isToday ? 'text-sky-400' : 'text-gray-500'}`}>
-                    {day.reward}
-                  </span>
-                </div>
-              ))}
-            </div>
-          </Card>
-
-          {/* Quick Stats */}
+        {/* Top Section - Quick Stats */}
+        <div className="grid grid-cols-1 lg:grid-cols-1 gap-6 mb-8">
           <Card className="p-6">
             <h3 className="text-lg font-bold text-white mb-4">Resumo da Semana</h3>
             <div className="space-y-4">
@@ -225,8 +166,8 @@ export default function Board() {
                       fill
                       className="object-cover object-center"
                       sizes="(max-width: 768px) 100vw, 50vw"
-                      priority
                       quality={85}
+                      loading="lazy"
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-slate-900 via-slate-900/70 to-transparent" />
                     <div className="absolute top-3 left-3">
@@ -289,7 +230,7 @@ export default function Board() {
                     Transforme suas partidas em prêmios reais! Conecte sua conta do jogo, escolha um desafio e comece a ganhar jogando o que você já joga.
                   </p>
                   <div className="flex flex-col sm:flex-row gap-3 justify-center md:justify-start">
-                    <Link href="/games">
+                    <Link href={`${basePath}/valorant/bet`}>
                       <Button size="lg" className="w-full sm:w-auto">
                         🚀 Fazer minha primeira aposta
                       </Button>
@@ -317,7 +258,7 @@ export default function Board() {
                 <span className="text-3xl">🎯</span>
               </div>
               <p className="text-gray-400 mb-4">Você não tem apostas ativas no momento</p>
-              <Link href="/games">
+              <Link href={`${basePath}/valorant/bet`}>
                 <Button>Fazer uma nova aposta</Button>
               </Link>
             </Card>
@@ -331,9 +272,9 @@ export default function Board() {
             <h2 className="text-xl font-bold text-white mb-4">Jogar Agora</h2>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
               {[
-                { name: 'VALORANT', image: '/images/valorant/thumbbig-1370812.webp', href: '/games/valorant' },
-                { name: 'League of Legends', image: '/images/lol/jinx-lol-arcane-765@5@l-thumb.jpg', href: '/games/lol' },
-                { name: 'Counter-Strike 2', image: '/images/cs2/thumbbig-1183755.webp', href: '/games/cs2' },
+                { name: 'VALORANT', image: '/images/ultra hd/jinx-vi-arcane-5k-5120x2880-19980.jpg', href: '/games/valorant' },
+                { name: 'League of Legends', image: '/images/ultra hd/dark-star-league-of-5120x2880-20209.jpg', href: '/games/lol' },
+                { name: 'Counter-Strike 2', image: '/images/ultra hd/csgowallpaper_373514964365_1696530009_248077988619.jpg', href: '/games/cs2' },
               ].map((game) => (
                 <Link key={game.name} href={game.href}>
                   <Card hover className="overflow-hidden group cursor-pointer">
@@ -504,6 +445,7 @@ export default function Board() {
             </div>
           </div>
         </Card>
+          </div>
         </main>
 
         <Footer />

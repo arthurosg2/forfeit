@@ -2,10 +2,12 @@
 
 import { useState } from 'react'
 import Link from 'next/link'
+import dynamic from 'next/dynamic'
 import HeaderLogged from '@/components/HeaderLogged'
 import Sidebar from '@/components/Sidebar'
-import Footer from '@/components/Footer'
+const Footer = dynamic(() => import('@/components/Footer'), { ssr: true })
 import AnnouncementBanner from '@/components/AnnouncementBanner'
+import EmailVerificationBanner from '@/components/EmailVerificationBanner'
 import Card from '@/components/ui/Card'
 import Button from '@/components/ui/Button'
 import Badge from '@/components/ui/Badge'
@@ -78,13 +80,20 @@ export default function WalletPage() {
         <main className="flex-1 px-6 py-6 overflow-y-auto">
           <div className="max-w-6xl mx-auto">
             <div className="mb-6">
+              <EmailVerificationBanner
+                email="player123@email.com"
+                isVerified={false}
+                onResendEmail={() => alert('Email de verificação reenviado!')}
+              />
+            </div>
+            <div className="mb-6">
               <AnnouncementBanner items={demoAnnouncements} />
             </div>
             {/* Header */}
             <div className="mb-8">
               <h1 className="text-4xl font-bold text-white mb-2">Carteira</h1>
               <p className="text-gray-400">
-                Gerencie suas moedas e tokens. Acompanhe seus ganhos de Missões, Apostas e Torneios.
+                Gerencie seu saldo. Acompanhe seus ganhos de Missões, Apostas e Torneios.
               </p>
             </div>
 
@@ -136,47 +145,17 @@ export default function WalletPage() {
                   </div>
 
                   <div className="flex gap-3">
-                    <Link href="/deposit" className="flex-1">
+                    <Link href="/dashboard/deposit" className="flex-1">
                       <Button className="w-full">Depositar</Button>
                     </Link>
-                    <Link href="/withdraw" className="flex-1">
+                    <Link href="/dashboard/withdraw" className="flex-1">
                       <Button variant="outline" className="w-full">Sacar</Button>
                     </Link>
                   </div>
                 </Card>
 
-                {/* Tokens Card */}
-                <Card className="p-6">
-                  <div className="flex items-center gap-4 mb-6">
-                    <div className="w-16 h-16 bg-gradient-to-br from-cyan-500 to-blue-600 rounded-xl flex items-center justify-center text-3xl">
-                      🎫
-                    </div>
-                    <div>
-                      <h3 className="text-2xl font-bold text-white">{walletData.tokens} tokens</h3>
-                      <p className="text-gray-400">Tokens disponíveis</p>
-                    </div>
-                  </div>
-
-                  <div className="space-y-4 mb-6">
-                    <div>
-                      <p className="text-gray-400 text-sm mb-1">Usar</p>
-                      <p className="text-white">Para entrar em <strong>Missões Especiais</strong> e <strong>Desafios Premium</strong>.</p>
-                    </div>
-                    <div>
-                      <p className="text-gray-400 text-sm mb-1">Obter</p>
-                      <p className="text-white">De <strong>Missões</strong>, <strong>Sequência Diária</strong> ou compre diretamente na <strong>Carteira</strong>.</p>
-                    </div>
-                  </div>
-
-                  <Link href="/shop">
-                    <Button className="w-full bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500">
-                      Comprar Tokens
-                    </Button>
-                  </Link>
-                </Card>
-
                 {/* Summary Stats */}
-                <Card className="p-6 lg:col-span-2">
+                <Card className="p-6">
                   <h3 className="text-lg font-bold text-white mb-4">Resumo</h3>
                   <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                     <div>

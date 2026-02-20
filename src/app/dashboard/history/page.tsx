@@ -7,6 +7,7 @@ import HeaderLogged from '@/components/HeaderLogged'
 import Sidebar from '@/components/Sidebar'
 import Footer from '@/components/Footer'
 import AnnouncementBanner from '@/components/AnnouncementBanner'
+import EmailVerificationBanner from '@/components/EmailVerificationBanner'
 import Card from '@/components/ui/Card'
 import Button from '@/components/ui/Button'
 import Badge from '@/components/ui/Badge'
@@ -196,7 +197,14 @@ export default function HistoryPage() {
         <HeaderLogged />
 
         <main className="flex-1 px-6 py-6 overflow-y-auto">
-          <div className="max-w-7xl mx-auto">
+          <div className="max-w-6xl mx-auto">
+            <div className="mb-6">
+              <EmailVerificationBanner
+                email="player123@email.com"
+                isVerified={false}
+                onResendEmail={() => alert('Email de verificação reenviado!')}
+              />
+            </div>
             {/* Announcement Banner */}
             <div className="mb-6">
               <AnnouncementBanner items={demoAnnouncements} />
@@ -267,7 +275,7 @@ export default function HistoryPage() {
                       className="flex items-center gap-4 p-4 bg-slate-800/50 rounded-lg border border-slate-700 hover:border-slate-600 transition-colors"
                     >
                       <div className="relative w-16 h-16 rounded-lg overflow-hidden flex-shrink-0">
-                        <Image src={bet.gameImage} alt={bet.game} fill className="object-cover" />
+                        <Image src={bet.gameImage} alt={bet.game} fill className="object-cover" sizes="(max-width: 768px) 100vw, 50vw" quality={85} loading="lazy" />
                       </div>
                       <div className="flex-1 min-w-0">
                         <div className="flex items-center gap-2 mb-1">
@@ -342,7 +350,7 @@ export default function HistoryPage() {
                       className="flex items-center gap-4 p-4 bg-slate-800/50 rounded-lg border border-slate-700 hover:border-slate-600 transition-colors"
                     >
                       <div className="relative w-16 h-16 rounded-lg overflow-hidden flex-shrink-0">
-                        <Image src={match.gameImage} alt={match.game} fill className="object-cover" />
+                        <Image src={match.gameImage} alt={match.game} fill className="object-cover" sizes="(max-width: 768px) 100vw, 50vw" quality={85} loading="lazy" />
                       </div>
                       <div className="flex-1 min-w-0">
                         <div className="flex items-center gap-2 mb-1">

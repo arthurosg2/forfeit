@@ -25,6 +25,7 @@ body {
   /* Usa a fonte profissional configurada pelo Next (Geist) como padrão */
   font-family: var(--font-geist-sans), system-ui, -apple-system, BlinkMacSystemFont,
     "Segoe UI", sans-serif;
+  cursor: default;
 }
 
 /* Cursor should indicate interactivity only on interactive elements */
@@ -47,10 +48,5 @@ label[for],
 
 /* Helper class to force pointer where needed (use sparingly) */
 .force-pointer {
-  cursor: pointer !important;
-}
-
-/* FORCE: make every element show pointer (hand) — WARNING: affects accessibility and UX */
-* {
   cursor: pointer !important;
 }

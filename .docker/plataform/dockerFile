@@ -1,10 +1,11 @@
-FROM node:20.19.5-alpine
+FROM node:20-alpine
 
 WORKDIR /forfeit_webpla_next.js
 
-# COPY . /forfeit_webpla_next.js/
-
-# RUN npm install
-
-# CMD ["npm", "run", "dev"]
-
+# Dependências são instaladas via volume no docker-compose (dev)
+# Para produção: descomente COPY, npm ci e CMD
+# COPY package.json package-lock.json* ./
+# RUN npm ci --only=production
+# COPY . .
+# RUN npm run build
+# CMD ["npm", "start"]

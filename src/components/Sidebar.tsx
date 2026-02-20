@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { usePathname } from 'next/navigation'
 import Link from 'next/link'
 import Image from 'next/image'
+import { SIDEBAR_GAME_SUB_ITEMS } from '@/lib/navigationConfig'
 
 interface GameMenu {
   id: string
@@ -24,7 +25,7 @@ export default function Sidebar() {
       id: 'valorant',
       name: 'VALORANT',
       icon: '🎯',
-      image: '/images/valorant/thumbbig-1370812.webp',
+      image: '/images/ultra hd/jinx-vi-arcane-5k-5120x2880-19980.jpg',
       isExpanded: true,
       isConnected: true,
     },
@@ -32,7 +33,7 @@ export default function Sidebar() {
       id: 'lol',
       name: 'League of Legends',
       icon: '⚔️',
-      image: '/images/lol/jinx-lol-arcane-765@5@l-thumb.jpg',
+      image: '/images/ultra hd/dark-star-league-of-5120x2880-20209.jpg',
       isExpanded: false,
       isConnected: true,
     },
@@ -40,7 +41,7 @@ export default function Sidebar() {
       id: 'cs2',
       name: 'Counter-Strike 2',
       icon: '🔫',
-      image: '/images/cs2/thumbbig-1183755.webp',
+      image: '/images/ultra hd/csgowallpaper_373514964365_1696530009_248077988619.jpg',
       isExpanded: false,
       isConnected: false,
     },
@@ -53,6 +54,28 @@ export default function Sidebar() {
         : game
     ))
   }
+
+  const isGameActive = (gameId: string) =>
+    SIDEBAR_GAME_SUB_ITEMS.some(
+      (sub) => pathname === `${basePath}/${gameId}/${sub.pathSegment}` || pathname?.startsWith(`${basePath}/${gameId}/${sub.pathSegment}/`)
+    )
+  const isSubItemActive = (gameId: string, pathSegment: string) =>
+    pathname === `${basePath}/${gameId}/${pathSegment}` || pathname?.startsWith(`${basePath}/${gameId}/${pathSegment}/`)
+
+  const gameHeaderClass = (game: GameMenu) => {
+    const active = isGameActive(game.id)
+    return `w-full flex items-center justify-between px-4 py-3 transition-colors rounded-lg ${
+      active ? 'bg-sky-500/10 border border-sky-500/20 text-white' : `hover:bg-slate-800/50 ${game.isExpanded ? 'bg-slate-800/30' : ''}`
+    }`
+  }
+  const subLinkClass = (active: boolean) =>
+    active
+      ? 'flex items-center gap-3 px-4 py-2.5 pl-12 bg-sky-500/10 border-l-2 border-sky-500 text-white'
+      : 'flex items-center gap-3 px-4 py-2.5 pl-12 hover:bg-slate-800/50 transition-colors group'
+  const subIconClass = (active: boolean) =>
+    active ? 'w-4 h-4 text-sky-400' : 'w-4 h-4 text-gray-500 group-hover:text-sky-400'
+  const subTextClass = (active: boolean) =>
+    active ? 'text-sm text-white font-medium' : 'text-sm text-gray-400 group-hover:text-white'
 
   return (
     <>
@@ -99,9 +122,7 @@ export default function Sidebar() {
               {/* Game Header */}
               <button
                 onClick={() => toggleGame(game.id)}
-                className={`w-full flex items-center justify-between px-4 py-3 hover:bg-slate-800/50 transition-colors ${
-                  game.isExpanded ? 'bg-slate-800/30' : ''
-                }`}
+                className={gameHeaderClass(game)}
               >
                 <div className="flex items-center gap-3">
                   <div className="w-6 h-6 rounded overflow-hidden flex-shrink-0">
@@ -113,7 +134,7 @@ export default function Sidebar() {
                       className="w-full h-full object-cover"
                     />
                   </div>
-                  <span className={`text-sm font-medium ${game.isConnected ? 'text-white' : 'text-gray-500'}`}>
+                  <span className={`text-sm font-medium ${isGameActive(game.id) ? 'text-white' : game.isConnected ? 'text-white' : 'text-gray-500'}`}>
                     {game.name}
                   </span>
                   {!game.isConnected && (
@@ -131,26 +152,29 @@ export default function Sidebar() {
               </button>
 
               {/* Sub Menu */}
-              {game.isExpanded && (
+              {(game.isExpanded || isGameActive(game.id)) && (
                 <div className="bg-slate-800/20">
-                  <Link
-                    href={`${basePath}/${game.id}/missions`}
-                    className="flex items-center gap-3 px-4 py-2.5 pl-12 hover:bg-slate-800/50 transition-colors group"
-                  >
-                    <svg className="w-4 h-4 text-gray-500 group-hover:text-sky-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
-                    </svg>
-                    <span className="text-sm text-gray-400 group-hover:text-white">Missões</span>
-                  </Link>
-                  <Link
-                    href={`${basePath}/${game.id}/stats`}
-                    className="flex items-center gap-3 px-4 py-2.5 pl-12 hover:bg-slate-800/50 transition-colors group"
-                  >
-                    <svg className="w-4 h-4 text-gray-500 group-hover:text-sky-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
-                    </svg>
-                    <span className="text-sm text-gray-400 group-hover:text-white">Estatísticas</span>
-                  </Link>
+                  {SIDEBAR_GAME_SUB_ITEMS.map((sub) => {
+                    const active = isSubItemActive(game.id, sub.pathSegment)
+                    const iconPath =
+                      sub.pathSegment === 'missions'
+                        ? 'M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4'
+                        : sub.pathSegment === 'stats'
+                        ? 'M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z'
+                        : 'M13 10V3L4 14h7v7l9-11h-7z'
+                    return (
+                      <Link
+                        key={sub.pathSegment}
+                        href={`${basePath}/${game.id}/${sub.pathSegment}`}
+                        className={subLinkClass(active)}
+                      >
+                        <svg className={subIconClass(active)} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d={iconPath} />
+                        </svg>
+                        <span className={subTextClass(active)}>{sub.label}</span>
+                      </Link>
+                    )
+                  })}
                 </div>
               )}
             </div>
@@ -174,15 +198,6 @@ export default function Sidebar() {
 
         {/* Bottom Actions */}
         <div className="p-4 border-t border-slate-800 space-y-2">
-          <Link
-            href="/shop"
-            className="flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-slate-800/50 transition-colors group"
-          >
-            <svg className="w-5 h-5 text-yellow-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-            </svg>
-            <span className="text-sm text-gray-400 group-hover:text-white">Comprar Tokens</span>
-          </Link>
           <Link
             href="/premium"
             className="flex items-center gap-3 px-3 py-2 rounded-lg bg-gradient-to-r from-amber-500/10 to-yellow-500/10 border border-amber-500/20 hover:border-amber-500/40 transition-colors group"

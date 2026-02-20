@@ -9,6 +9,7 @@ import Footer from '@/components/Footer'
 import Card from '@/components/ui/Card'
 import Badge from '@/components/ui/Badge'
 import Button from '@/components/ui/Button'
+import EmailVerificationBanner from '@/components/EmailVerificationBanner'
 
 const gameData: Record<string, { name: string; image: string }> = {
   valorant: {
@@ -84,11 +85,19 @@ export default function GameMissionsPage() {
         <HeaderLogged />
 
         <main className="flex-1 px-6 py-6 overflow-y-auto">
+          <div className="max-w-6xl mx-auto">
+          <div className="mb-6">
+            <EmailVerificationBanner
+              email="player123@email.com"
+              isVerified={false}
+              onResendEmail={() => alert('Email de verificação reenviado!')}
+            />
+          </div>
           {/* Header */}
           <div className="flex items-center justify-between mb-8">
             <div className="flex items-center gap-4">
               <div className="relative w-16 h-16 rounded-xl overflow-hidden">
-                <Image src={game.image} alt={game.name} fill className="object-cover" />
+                <Image src={game.image} alt={game.name} fill className="object-cover" sizes="64px" quality={80} />
               </div>
               <div>
                 <h1 className="text-2xl font-bold text-white">Missões - {game.name}</h1>
@@ -293,6 +302,7 @@ export default function GameMissionsPage() {
                 </p>
               </Card>
             </div>
+          </div>
           </div>
         </main>
 

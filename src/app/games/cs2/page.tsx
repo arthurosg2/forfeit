@@ -8,13 +8,16 @@ import Card from '@/components/ui/Card'
 import Button from '@/components/ui/Button'
 import { useRouter } from 'next/navigation'
 import GameAccountConnector from '@/components/GameAccountConnector'
-import BettingInterface from '@/components/BettingInterface'
+import dynamic from 'next/dynamic'
+const BettingInterface = dynamic(() => import('@/components/BettingInterface'), { ssr: false })
 
 export default function CounterStrike2Page() {
   const router = useRouter()
   const [player, setPlayer] = useState<any>(null)
   const [activeTab, setActiveTab] = useState<'connect' | 'bet'>('connect')
   const [isConnecting, setIsConnecting] = useState(false)
+  const [shareCode1, setShareCode1] = useState('')
+  const [shareCode2, setShareCode2] = useState('')
 
   async function connectSteamAccount() {
     setIsConnecting(true)
@@ -52,6 +55,8 @@ export default function CounterStrike2Page() {
           fill
           className="object-cover"
           priority
+          sizes="100vw"
+          quality={85}
         />
         <div className="absolute inset-0 bg-gradient-to-b from-slate-950/70 via-slate-950/50 to-slate-950" />
         <div className="absolute inset-0 flex items-center justify-center">
@@ -110,7 +115,43 @@ export default function CounterStrike2Page() {
                   Conectar conta Steam
                 </h2>
                 <p className="text-gray-400">
-                  Vincule sua conta Steam para jogar Counter-Strike 2 valendo
+                  Vincule sua conta Steam e informe os share codes para jogar Counter-Strike 2 valendo
+                </p>
+              </div>
+
+              {/* Share Code 1 */}
+              <div className="mb-6">
+                <label htmlFor="share-code-1" className="block text-sm font-medium text-gray-300 mb-2">
+                  Share Code da partida
+                </label>
+                <input
+                  id="share-code-1"
+                  type="text"
+                  value={shareCode1}
+                  onChange={(e) => setShareCode1(e.target.value)}
+                  placeholder="Ex: CSGO-xxxxx-xxxxx-xxxxx-xxxxx-xxxxx"
+                  className="w-full px-4 py-3 bg-slate-800/80 border border-slate-600 rounded-xl text-white placeholder-slate-500 focus:border-sky-500 focus:ring-1 focus:ring-sky-500 transition-colors"
+                />
+                <p className="text-xs text-gray-500 mt-1.5">
+                  Código que você copia após a partida no CS2 (Copiar link da partida / Share code)
+                </p>
+              </div>
+
+              {/* Share Code 2 */}
+              <div className="mb-8">
+                <label htmlFor="share-code-2" className="block text-sm font-medium text-gray-300 mb-2">
+                  Share Code (segundo)
+                </label>
+                <input
+                  id="share-code-2"
+                  type="text"
+                  value={shareCode2}
+                  onChange={(e) => setShareCode2(e.target.value)}
+                  placeholder="Ex: CSGO-xxxxx-xxxxx-xxxxx-xxxxx-xxxxx"
+                  className="w-full px-4 py-3 bg-slate-800/80 border border-slate-600 rounded-xl text-white placeholder-slate-500 focus:border-sky-500 focus:ring-1 focus:ring-sky-500 transition-colors"
+                />
+                <p className="text-xs text-gray-500 mt-1.5">
+                  Segundo share code quando necessário para verificação
                 </p>
               </div>
 

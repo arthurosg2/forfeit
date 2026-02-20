@@ -136,10 +136,10 @@ export default function WalletPage() {
                   </div>
 
                   <div className="flex gap-3">
-                    <Link href="/deposit" className="flex-1">
+                    <Link href="/dashboard/deposit" className="flex-1">
                       <Button className="w-full">Depositar</Button>
                     </Link>
-                    <Link href="/withdraw" className="flex-1">
+                    <Link href="/dashboard/withdraw" className="flex-1">
                       <Button variant="outline" className="w-full">Sacar</Button>
                     </Link>
                   </div>
@@ -168,7 +168,7 @@ export default function WalletPage() {
                     </div>
                   </div>
 
-                  <Link href="/shop">
+                  <Link href="/dashboard/shop">
                     <Button className="w-full bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500">
                       Comprar Tokens
                     </Button>

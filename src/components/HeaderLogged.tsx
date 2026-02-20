@@ -2,8 +2,10 @@
 
 import Link from 'next/link'
 import { useState } from 'react'
+import { usePathname } from 'next/navigation'
 import Button from './ui/Button'
 import Badge from './ui/Badge'
+import { HEADER_NAV_ITEMS, getNavHref, type HeaderNavItem } from '@/lib/navigationConfig'
 
 interface UserData {
   name: string
@@ -39,12 +41,32 @@ const mockNotifications: Notification[] = [
 ]
 
 export default function HeaderLogged() {
+  const pathname = usePathname()
   const [isMenuOpen, setIsMenuOpen] = useState(false)
   const [isNotificationsOpen, setIsNotificationsOpen] = useState(false)
   const [isProfileOpen, setIsProfileOpen] = useState(false)
   const [notifications, setNotifications] = useState(mockNotifications)
 
   const unreadCount = notifications.filter(n => !n.read).length
+
+  const isActive = (item: HeaderNavItem) => {
+    if (item.href === '/dashboard') {
+      const isGameSubPage = pathname && pathname.split('/').length >= 4 && ['missions', 'stats', 'bet'].includes(pathname.split('/')[3])
+      const isDepositWithdraw = pathname?.startsWith('/dashboard/deposit') || pathname?.startsWith('/dashboard/withdraw') || pathname?.startsWith('/demo/deposit') || pathname?.startsWith('/demo/withdraw')
+      return (pathname === '/dashboard' || pathname === '/demo' || (pathname?.startsWith('/dashboard/') || pathname?.startsWith('/demo/'))) && !isGameSubPage && !isDepositWithdraw
+    }
+    if (item.href === '/dashboard/deposit') {
+      return pathname?.startsWith('/dashboard/deposit') || pathname?.startsWith('/dashboard/withdraw') || pathname?.startsWith('/demo/deposit') || pathname?.startsWith('/demo/withdraw')
+    }
+    if (item.href === '/dashboard/shop') {
+      return pathname === '/dashboard/shop' || pathname === '/demo/shop'
+    }
+    return false
+  }
+  const navLinkClass = (item: HeaderNavItem) =>
+    isActive(item)
+      ? 'px-4 py-2 text-white font-medium rounded-lg bg-sky-500/10 border border-sky-500/20'
+      : 'px-4 py-2 text-gray-400 hover:text-white rounded-lg hover:bg-slate-800/50 transition-colors'
 
   const markAllAsRead = () => {
     setNotifications(notifications.map(n => ({ ...n, read: true })))
@@ -69,51 +91,21 @@ export default function HeaderLogged() {
         <div className="flex items-center justify-between h-16">
           {/* Desktop Navigation */}
           <nav className="hidden lg:flex items-center space-x-1">
-            <Link 
-              href="/dashboard" 
-              className="px-4 py-2 text-white font-medium rounded-lg bg-sky-500/10 border border-sky-500/20"
-            >
-              Home
-            </Link>
-            <Link 
-              href="/games" 
-              className="px-4 py-2 text-gray-400 hover:text-white rounded-lg hover:bg-slate-800/50 transition-colors"
-            >
-              Jogos
-            </Link>
-            <Link 
-              href="/dashboard/bet" 
-              className="px-4 py-2 text-gray-400 hover:text-white rounded-lg hover:bg-slate-800/50 transition-colors"
-            >
-              Bet
-            </Link>
-            <Link 
-              href="/deposit" 
-              className="px-4 py-2 text-gray-400 hover:text-white rounded-lg hover:bg-slate-800/50 transition-colors"
-            >
-              Depositar
-            </Link>
+            {HEADER_NAV_ITEMS.map((item) => (
+              <Link
+                key={item.href}
+                href={getNavHref(item, pathname)}
+                className={navLinkClass(item)}
+              >
+                {item.label}
+              </Link>
+            ))}
           </nav>
 
           {/* Right Side - Wallet & User */}
           <div className="flex items-center space-x-3">
-            {/* Wallet Info */}
-            <div className="hidden md:flex items-center space-x-3">
-              {/* Coins */}
-              <div className="flex items-center space-x-2 bg-slate-800/50 rounded-lg px-3 py-1.5 border border-slate-700">
-                <span className="text-yellow-400 text-lg">💰</span>
-                <span className="text-white font-medium">R$ {mockUser.coins.toFixed(2)}</span>
-              </div>
-              
-              {/* Tokens */}
-              <div className="flex items-center space-x-2 bg-slate-800/50 rounded-lg px-3 py-1.5 border border-slate-700">
-                <span className="text-cyan-400 text-lg">🎫</span>
-                <span className="text-white font-medium">{mockUser.tokens}</span>
-              </div>
-            </div>
-
             {/* Deposit Button */}
-            <Link href="/deposit" className="hidden sm:block">
+            <Link href="/dashboard/deposit" className="hidden sm:block">
               <Button size="sm" className="bg-gradient-to-r from-green-500 to-emerald-600 hover:from-green-400 hover:to-emerald-500">
                 + Depositar
               </Button>
@@ -191,12 +183,17 @@ export default function HeaderLogged() {
                   setIsProfileOpen(!isProfileOpen)
                   setIsNotificationsOpen(false)
                 }}
-                className="flex items-center space-x-2 p-1.5 rounded-lg hover:bg-slate-800/50 transition-colors"
+                className="flex items-center space-x-2 p-1.5 rounded-lg hover:bg-slate-800/50 transition-colors active:scale-[0.97] transition-transform duration-150"
               >
                 <div className="w-9 h-9 bg-gradient-to-br from-sky-500 to-cyan-500 rounded-lg flex items-center justify-center text-white font-bold">
                   {mockUser.name.charAt(0)}
                 </div>
-                <svg className="w-4 h-4 text-gray-400 hidden sm:block" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <svg
+                  className={`w-4 h-4 text-gray-400 hidden sm:block transition-transform duration-200 ease-out ${isProfileOpen ? 'rotate-180' : 'rotate-0'}`}
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
                 </svg>
               </button>
@@ -219,18 +216,6 @@ export default function HeaderLogged() {
                       <div className="flex-1 h-2 bg-slate-700 rounded-full overflow-hidden">
                         <div className="h-full bg-gradient-to-r from-sky-500 to-cyan-500 w-3/4"></div>
                       </div>
-                    </div>
-                  </div>
-
-                  {/* Mobile Wallet */}
-                  <div className="p-3 border-b border-slate-700 md:hidden">
-                    <div className="flex justify-between text-sm">
-                      <span className="text-gray-400">Saldo</span>
-                      <span className="text-white font-medium">R$ {mockUser.coins.toFixed(2)}</span>
-                    </div>
-                    <div className="flex justify-between text-sm mt-1">
-                      <span className="text-gray-400">Tokens</span>
-                      <span className="text-white font-medium">{mockUser.tokens}</span>
                     </div>
                   </div>
 
@@ -301,18 +286,16 @@ export default function HeaderLogged() {
         {isMenuOpen && (
           <div className="lg:hidden py-4 border-t border-slate-800/50">
             <nav className="flex flex-col space-y-2">
-              <Link href="/dashboard" className="px-4 py-2 text-white font-medium rounded-lg bg-sky-500/10">
-                Home
-              </Link>
-              <Link href="/games" className="px-4 py-2 text-gray-300 hover:text-white rounded-lg hover:bg-slate-800/50">
-                Jogos
-              </Link>
-              <Link href="/dashboard/bet" className="px-4 py-2 text-gray-300 hover:text-white rounded-lg hover:bg-slate-800/50">
-                Bet
-              </Link>
-              <Link href="/deposit" className="px-4 py-2 text-gray-300 hover:text-white rounded-lg hover:bg-slate-800/50">
-                Depositar
-              </Link>
+              {HEADER_NAV_ITEMS.map((item) => (
+                  <Link
+                    key={item.href}
+                    href={getNavHref(item, pathname)}
+                  className={isActive(item) ? 'px-4 py-2 text-white font-medium rounded-lg bg-sky-500/10 border border-sky-500/20' : 'px-4 py-2 text-gray-300 hover:text-white rounded-lg hover:bg-slate-800/50'}
+                  onClick={() => setIsMenuOpen(false)}
+                >
+                  {item.label}
+                </Link>
+              ))}
             </nav>
           </div>
         )}

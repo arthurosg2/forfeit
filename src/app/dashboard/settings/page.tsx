@@ -127,7 +127,7 @@ export default function SettingsPage() {
         <HeaderLogged />
 
         <main className="flex-1 px-6 py-6 overflow-y-auto">
-          <div className="max-w-4xl mx-auto">
+          <div className="max-w-6xl mx-auto">
             {/* Email Verification Banner */}
             <div className="mb-6">
               <EmailVerificationBanner 
