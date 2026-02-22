@@ -1,15 +1,14 @@
 'use client'
 
-import { useState } from 'react'
-import Image from 'next/image'
-import Header from '@/components/Header'
 import Footer from '@/components/Footer'
-import Card from '@/components/ui/Card'
+import Header from '@/components/Header'
 import Button from '@/components/ui/Button'
-import { useRouter } from 'next/navigation'
-import GameAccountConnector from '@/components/GameAccountConnector'
+import Card from '@/components/ui/Card'
 import dynamic from 'next/dynamic'
-const BettingInterface = dynamic(() => import('@/components/BettingInterface'), { ssr: false })
+import Image from 'next/image'
+import { useRouter } from 'next/navigation'
+import { useState } from 'react'
+const BettingInterface = dynamic(() => import('../../../../example/BettingInterface'), { ssr: false })
 
 export default function CounterStrike2Page() {
   const router = useRouter()

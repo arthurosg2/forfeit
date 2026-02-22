@@ -85,8 +85,8 @@ export async function POST(req: NextRequest) {
                         amount: -amount,
                         balanceBefore: wallet.balance,
                         balanceAfter: wallet.balance.sub(amount),
-                        referenceId: bet.id,
-                        referenceType: "betCS2",
+                        entityId: bet.id,
+                        entityType: "betCS2",
                         description: `Bet placed on event ${betEvent.id}`,
                     },
                 });

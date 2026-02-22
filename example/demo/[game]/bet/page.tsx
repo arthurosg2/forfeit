@@ -1,7 +1,7 @@
 'use client'
 
 import { useParams } from 'next/navigation'
-import BetPageByGame from '@/components/BetPageByGame'
+import BetPageByGame from '../../../BetPageByGame'
 
 export default function DemoBetPage() {
   const params = useParams()

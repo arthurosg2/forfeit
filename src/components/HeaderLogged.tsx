@@ -40,7 +40,7 @@ const mockNotifications: Notification[] = [
   { id: '4', type: 'reward', title: 'Missão completa', message: 'Você completou 5 vitórias semanais! +50 tokens', time: '2h', read: true },
 ]
 
-export default function HeaderLogged() {
+export default function HeaderLogged({ userName, discriminator }: { userName: string, discriminator: string }) {
   const pathname = usePathname()
   const [isMenuOpen, setIsMenuOpen] = useState(false)
   const [isNotificationsOpen, setIsNotificationsOpen] = useState(false)
@@ -186,7 +186,7 @@ export default function HeaderLogged() {
                 className="flex items-center space-x-2 p-1.5 rounded-lg hover:bg-slate-800/50 transition-colors active:scale-[0.97] transition-transform duration-150"
               >
                 <div className="w-9 h-9 bg-gradient-to-br from-sky-500 to-cyan-500 rounded-lg flex items-center justify-center text-white font-bold">
-                  {mockUser.name.charAt(0)}
+                  {userName.charAt(0)}
                 </div>
                 <svg
                   className={`w-4 h-4 text-gray-400 hidden sm:block transition-transform duration-200 ease-out ${isProfileOpen ? 'rotate-180' : 'rotate-0'}`}
@@ -204,11 +204,11 @@ export default function HeaderLogged() {
                   <div className="p-4 border-b border-slate-700">
                     <div className="flex items-center gap-3">
                       <div className="w-12 h-12 bg-gradient-to-br from-sky-500 to-cyan-500 rounded-xl flex items-center justify-center text-white font-bold text-lg">
-                        {mockUser.name.charAt(0)}
+                        {userName.charAt(0).toUpperCase()}
                       </div>
                       <div>
-                        <p className="text-white font-medium">{mockUser.name}</p>
-                        <p className="text-gray-400 text-sm">@{mockUser.username}</p>
+                        <p className="text-white font-medium">{userName!}</p>
+                        <p className="text-gray-400 text-sm">@{userName + discriminator}</p>
                       </div>
                     </div>
                     <div className="mt-3 flex items-center gap-2">

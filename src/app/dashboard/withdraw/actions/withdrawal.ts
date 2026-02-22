@@ -33,7 +33,7 @@ export async function withdrawalUserWallet(amount: string) {
 
         const walletWithdrawal = await prisma.walletWithdrawal.create({
             data: {
-                amount: withdrawal.amount,
+                amount: -withdrawal.amount,
                 provider: withdrawal.provider,
                 transactionCode: withdrawal.transactionCode,
                 metadata: withdrawal.metadata,
@@ -83,8 +83,8 @@ export async function withdrawalUserWallet(amount: string) {
                     amount: -withdrawal.amount,
                     balanceBefore: wallet.balance,
                     balanceAfter: wallet.balance.sub(withdrawal.amount),
-                    referenceId: walletWithdrawal.id,
-                    referenceType: 'withdrawal',
+                    entityId: walletWithdrawal.id,
+                    entityType: 'withdrawal',
                     metadata: withdrawal.metadata,
                     wallet: {
                         connect: { id: wallet.id }
@@ -96,8 +96,9 @@ export async function withdrawalUserWallet(amount: string) {
             timeout: 20000,  
             maxWait: 5000,   
         });
+            return { transactionCode: withdrawal.transactionCode };
     } catch (error) {
-        console.error('Error during deposit process:', error);
+        console.error('Error during withdrawal process:', error);
         throw error;
     }
 }

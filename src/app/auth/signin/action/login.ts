@@ -15,7 +15,7 @@ export async function login (email: string, password: string) {
     const session = await signIn('credentials', { email, password, headersList });
     console.log('Login session:', session);
     
-    const encryptedSession = await encrypt({ sessionId: session.sessionId, expiresAt: session.expiry });
+    const encryptedSession = await encrypt({ sessionId: session.sessionId, userId: session.userId, expiresAt: session.expiry });
     
     await cookieStore.set('session_id', encryptedSession, {
       httpOnly: true,

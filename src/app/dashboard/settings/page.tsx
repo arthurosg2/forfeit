@@ -11,6 +11,7 @@ import Card from '@/components/ui/Card'
 import Button from '@/components/ui/Button'
 import Badge from '@/components/ui/Badge'
 import { demoAnnouncements } from '@/lib/demoAnnouncements'
+import { useSession } from '../SessionProvider'
 
 // Mock user data
 const userData = {
@@ -30,6 +31,7 @@ const connectedGames = [
 ]
 
 export default function SettingsPage() {
+  const session = useSession()
   const [formData, setFormData] = useState(userData)
   const [games, setGames] = useState(connectedGames)
   const [isSaving, setIsSaving] = useState(false)
@@ -124,15 +126,15 @@ export default function SettingsPage() {
       <Sidebar />
 
       <div className="flex-1 flex flex-col min-h-screen">
-        <HeaderLogged />
+        <HeaderLogged userName={session.userName} discriminator={session.discriminator} />
 
         <main className="flex-1 px-6 py-6 overflow-y-auto">
           <div className="max-w-6xl mx-auto">
             {/* Email Verification Banner */}
             <div className="mb-6">
               <EmailVerificationBanner 
-                email={formData.email}
-                isVerified={false}
+                email={session.email}
+                isVerified={session.isVerified}
                 onResendEmail={() => alert('Email de verificação reenviado!')}
               />
             </div>
@@ -159,7 +161,7 @@ export default function SettingsPage() {
                   <label className="block text-gray-400 text-sm mb-2">Nome de Usuário</label>
                   <input
                     type="text"
-                    value={formData.username}
+                    value={session.userName}
                     onChange={(e) => handleInputChange('username', e.target.value)}
                     className="w-full px-4 py-2 bg-slate-800 border border-slate-700 rounded-lg text-white placeholder-gray-500 focus:outline-none focus:border-sky-500"
                   />
@@ -169,18 +171,18 @@ export default function SettingsPage() {
                   <label className="block text-gray-400 text-sm mb-2">Email</label>
                   <input
                     type="email"
-                    value={formData.email}
+                    value={session.email}
                     onChange={(e) => handleInputChange('email', e.target.value)}
                     className="w-full px-4 py-2 bg-slate-800 border border-slate-700 rounded-lg text-white placeholder-gray-500 focus:outline-none focus:border-sky-500"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-gray-400 text-sm mb-2">ForFeit ID</label>
+                  <label className="block text-gray-400 text-sm mb-2">Deduce ID</label>
                   <div className="flex items-center gap-2">
                     <input
                       type="text"
-                      value={formData.userId}
+                      value={session.userId}
                       readOnly
                       className="flex-1 px-4 py-2 bg-slate-800/50 border border-slate-700 rounded-lg text-gray-400 cursor-not-allowed"
                     />

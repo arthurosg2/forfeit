@@ -3,7 +3,9 @@ import { decrypt } from '@/lib/session';
 import crypto from "crypto";
 import { cookies } from "next/headers";
 
-const prisma = new PrismaClient();
+const globalForPrisma = globalThis as unknown as { prisma: PrismaClient };
+export const prisma = globalForPrisma.prisma ?? new PrismaClient();
+if (process.env.NODE_ENV !== 'production') globalForPrisma.prisma = prisma;
 
 export async function verifySession() {
   try {
@@ -27,7 +29,9 @@ export async function verifySession() {
               userName: true,
               fullName: true,
               email: true,
-              isVerified: true
+              isVerified: true,
+              discriminator: true,
+              createdAt: true,
             }
           }
         }
@@ -38,7 +42,7 @@ export async function verifySession() {
       return false
     }
 
-    return { id: session.user.id, email: session.user.email, fullName: session.user.fullName, userName: session.user.userName, isVerified: session.user.isVerified };
+    return { userId: session.user.id, email: session.user.email, fullName: session.user.fullName, userName: session.user.userName, isVerified: session.user.isVerified, discriminator: session.user.discriminator, createdAt: session.user.createdAt };
   }catch (error) {
     throw error;
   }
@@ -50,12 +54,15 @@ export async function SignUp(email: string, password: string, username: string, 
         const passwordHashed = crypto.pbkdf2Sync(password, salt, 100000, 64, 'sha512').toString('hex');
         const passwordToStore = `${salt}:${passwordHashed}`;
 
+        const discriminator = Math.floor(Math.random() * 10000).toString().padStart(4, '0');
+
         return await prisma.$transaction(async (tx) => {
           const user = await tx.users.create({
                   data: {
                       email,
                       password: passwordToStore,
                       userName: username,
+                      discriminator: '#' + discriminator,
                       fullName,
                       age,
                       cpf,
@@ -119,7 +126,7 @@ export async function signIn(type: string, { email, password, headersList }: { e
       }
     }); 
     console.log(session);
-    return {sessionId: session.id, expiry: session.expiresAt};
+    return {sessionId: session.id, userId: session.userId, expiry: session.expiresAt};
   }catch (error) {
     throw error;
   }
@@ -292,6 +299,42 @@ export async function createSessionWithoutPassword(userId: number, headersList: 
     });
     
     return session
+  } catch (error) {
+    throw error;
+  }
+}
+
+export async function getUserWalletAllInfo(userId: number) {
+  try {
+    const wallet = await prisma.usersWallet.findUnique({
+      where: { userId: userId },
+      select: {
+        balance: true,
+        currency: true,
+        transactions: {
+          select: {
+            type: true,
+            amount: true,
+          },
+        },
+      },
+    });
+    if (!wallet) {
+      throw new Error('Wallet not found for user ID: ' + userId);
+    }
+    const deposits = wallet.transactions.filter(txn => txn.type === 'deposit');
+    const totalDeposits = deposits.reduce((sum, dep) => sum + Number(dep.amount), 0);
+
+    const withdrawals = wallet.transactions.filter(txn => txn.type === 'withdrawal');
+    const totalWithdrawals = withdrawals.reduce((sum, wd) => sum + Number(wd.amount), 0);
+    
+    // Retorna novo objeto com balance como number
+    return {
+      balance: wallet.balance.toNumber(),
+      currency: wallet.currency,
+      totalDeposits: totalDeposits,
+      totalWithdrawals: totalWithdrawals
+    };
   } catch (error) {
     throw error;
   }

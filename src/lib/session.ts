@@ -6,7 +6,7 @@ import { cookies } from "next/headers";
 const secretKey = process.env.CRYPT_KEY
 const encodedKey = new TextEncoder().encode(secretKey)
  
-export async function encrypt(payload: {sessionId: string, expiresAt: Date}) {
+export async function encrypt(payload: {sessionId: string, userId: number, expiresAt: Date}) {
   return new SignJWT(payload)
     .setProtectedHeader({ alg: 'HS256' })
     .setIssuedAt()

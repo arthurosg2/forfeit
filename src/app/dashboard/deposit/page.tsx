@@ -7,10 +7,12 @@ import Sidebar from '@/components/Sidebar';
 import Footer from '@/components/Footer';
 import EmailVerificationBanner from '@/components/EmailVerificationBanner';
 import AnnouncementBanner from '@/components/AnnouncementBanner';
-import { depositUserWallet } from '@/app/deposit/action/deposit';
+import { depositUserWallet } from './action/deposit';
 import { demoAnnouncements } from '@/lib/demoAnnouncements';
+import { useSession } from '../SessionProvider';
 
 export default function DashboardDepositPage() {
+  const session = useSession()
   const [amount, setAmount] = useState('');
   const [loading, setLoading] = useState(false);
   const [success, setSuccess] = useState(false);
@@ -29,7 +31,7 @@ export default function DashboardDepositPage() {
     setSuccess(false);
     setTransactionCode(null);
     try {
-      const response = await depositUserWallet(amount);
+      const response = await depositUserWallet(amount, session.userId);
       if (response.success) {
         setMessage(response.message);
         setSuccess(true);
@@ -52,13 +54,13 @@ export default function DashboardDepositPage() {
     <div className="min-h-screen bg-slate-950 flex">
       <Sidebar />
       <div className="flex-1 flex flex-col min-h-screen">
-        <HeaderLogged />
+        <HeaderLogged userName={session.userName} discriminator={session.discriminator} />
         <main className="flex-1 px-6 py-6 overflow-y-auto">
           <div className="max-w-6xl mx-auto">
             <div className="mb-6">
               <EmailVerificationBanner
-                email="player123@email.com"
-                isVerified={false}
+                email={session.email}
+                isVerified={session.isVerified}
                 onResendEmail={() => alert('Email de verificação reenviado!')}
               />
             </div>

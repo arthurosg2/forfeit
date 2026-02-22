@@ -1,12 +1,12 @@
 'use client'
 
-import { useState } from 'react'
-import Image from 'next/image'
-import Header from '@/components/Header'
 import Footer from '@/components/Footer'
-import Card from '@/components/ui/Card'
 import GameAccountConnector from '@/components/GameAccountConnector'
-import BettingInterface from '@/components/BettingInterface'
+import Header from '@/components/Header'
+import Card from '@/components/ui/Card'
+import Image from 'next/image'
+import { useState } from 'react'
+import BettingInterface from '../../../example/BettingInterface'
 
 export default function LeagueOfLegendsPage() {
   const [player, setPlayer] = useState<any>(null)

@@ -8,13 +8,9 @@ export async function POST(request: NextRequest) {
   const authHeader = request.headers.get("authorization");
   let accessToken = null;
 
-  if (data.map.mode !== "competitive") {
-    return NextResponse.json({ error: "Only competitive mode is supported." }, { status: 400 });
-  }
-
   if (!authHeader) {
-  return NextResponse.json({ error: "Authorization header missing" }, { status: 401 });
-}
+    return NextResponse.json({ error: "Authorization header missing" }, { status: 401 });
+  }
 
   if (authHeader && authHeader.startsWith("Bearer ")) {
     accessToken = authHeader.substring(7); // Remove "Bearer "
@@ -31,27 +27,72 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
+  const url = `https://api.steampowered.com/ICSGOPlayers_730/GetNextMatchSharingCode/v1/?key=${process.env.STEAM_API_KEY}&steamid=76561198126154473&steamidkey=9BBW-R48HJ-5Y2Q&knowncode=CSGO-N8E4v-Z7uxK-3FHWV-EDNFi-SuHaA`;
+
+  const response = await fetch(url)
+
+  if (!response.ok) {
+    console.log("Failed to fetch match data from Steam API:", response.statusText);
+    return NextResponse.json({ error: "Failed to fetch match data" }, { status: 502 });
+  }
+
+  const newShareCode = await response.json();
+
+  if (!newShareCode.result || newShareCode.result.nextcode === "") {
+    return NextResponse.json({ message: "Nenhuma nova partida encontrada" }, { status: 204 });
+  }
+
+  prisma.steamConnections.findUnique({
+    where: { userId: tokenData.oAuthExe.userId! },
+  }).then((steamConn) => {
+    if (!steamConn) {
+      console.log("Steam connection not found for user:", tokenData.oAuthExe.userId);
+      return NextResponse.json({ error: "Steam connection not found" }, { status: 404 });
+    }
+  });
+
+  
   const bet = await prisma.betsCS2.findFirst({
     where: {
       steamConn: {
         userId: tokenData.oAuthExe.userId!,
       },
+      status: "waiting",
     },
     include: {
       steamConn: true, // para garantir o join
     },
   });
-
+  
   if (!bet) {
     // Nenhuma aposta encontrada
     console.log("Aposta não encontrada:", bet);
     return NextResponse.json({ message: "No data found" }, { status: 404 });
   } 
-
+  
   if (bet.status !== "waiting") {
     return NextResponse.json({ error: `Bet already resolved with status: ${bet.status}` }, { status: 409 });
   }
+  
+  const moreResults = await fetch("http://localhost:3001/fetch-match", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({ shareCode: 'CSGO-N8E4v-Z7uxK-3FHWV-EDNFi-SuHaA' }),
+  });
 
+  if (!moreResults.ok) {
+    console.log("Failed to fetch match details from internal API:", moreResults.statusText);
+    return NextResponse.json({ error: "Failed to fetch match details" }, { status: 502 });
+  }
+
+  const matchDetails = await moreResults.json();
+
+  const mergedData = { ...data, ...matchDetails };
+
+  console.log("Match details received from internal API:", matchDetails);
+  
   const wallet = await prisma.usersWallet.findUnique({
     where: { userId: bet.steamConn.userId, is_locked: false },
   });
@@ -63,7 +104,7 @@ export async function POST(request: NextRequest) {
   let matchResult = await prisma.$transaction(async (tx) => {
     const matchHistory = await tx.matchHistory.create({
       data: {
-        jsonData: data, // campo Json não precisa de JSON.stringify
+        jsonData: mergedData, // campo Json não precisa de JSON.stringify
         bet: {
           connect: { id: bet.id } // conecta à aposta existente
         }
@@ -76,11 +117,11 @@ export async function POST(request: NextRequest) {
           connect: { id: matchHistory.id } // conecta ao matchHistory criado
         },
         result: "win", // ou "loss", "draw" conforme o resultado real
-        kills: json.match_stats!.kills,
-        deaths: json.match_stats!.deaths,
-        kdRatio: json.match_stats!.assists,
-        scoreTeam: json.match_stats!.mvps,
-        scoreEnemy: json.match_stats!.score,
+        kills: json.player.match_stats?.kills ?? 0,
+        deaths: json.player.match_stats?.deaths ?? 0,
+        kdRatio: json.player.match_stats?.assists ?? 0,
+        scoreTeam: json.player.match_stats?.mvps ?? 0,
+        scoreEnemy: json.player.match_stats?.score ?? 0,
         // processedAt é preenchido automaticamente
       },
     });

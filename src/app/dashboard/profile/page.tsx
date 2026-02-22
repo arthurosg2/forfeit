@@ -81,7 +81,7 @@ export default function ProfilePage() {
       <Sidebar />
 
       <div className="flex-1 flex flex-col min-h-screen">
-        <HeaderLogged />
+        <HeaderLogged userName={session.userName} discriminator={session.discriminator} />
 
         <main className="flex-1 px-6 py-6 overflow-y-auto">
           <div className="max-w-6xl mx-auto">
@@ -113,7 +113,7 @@ export default function ProfilePage() {
               {/* Avatar */}
               <div className="relative">
                 <div className="w-32 h-32 bg-gradient-to-br from-sky-500 to-cyan-500 rounded-2xl flex items-center justify-center text-white text-5xl font-bold border-4 border-slate-950 shadow-xl">
-                  {userData.name.charAt(0)}
+                  {session.userName.charAt(0).toUpperCase()}
                 </div>
                 <div className="absolute -bottom-2 -right-2 w-8 h-8 bg-green-500 rounded-full border-4 border-slate-950"></div>
               </div>
@@ -121,11 +121,11 @@ export default function ProfilePage() {
               {/* Info */}
               <div className="flex-1 pb-2">
                 <div className="flex flex-wrap items-center gap-3 mb-2">
-                  <h1 className="text-3xl font-bold text-white">{userData.name}</h1>
+                  <h1 className="text-3xl font-bold text-white">{session.userName}</h1>
                   <Badge variant="info">Nível {userData.level}</Badge>
                 </div>
-                <p className="text-gray-400 mb-1">@{userData.username}</p>
-                <p className="text-gray-500 text-sm">Membro desde {userData.joinedAt} • {userData.country}</p>
+                <p className="text-gray-400 mb-1">@{session.userName+session.discriminator}</p>
+                <p className="text-gray-500 text-sm">Membro desde {session.createdAt.toLocaleDateString()} • {userData.country}</p>
               </div>
 
               {/* Actions */}

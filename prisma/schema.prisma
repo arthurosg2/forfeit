@@ -13,7 +13,9 @@ model Users {
   email              String                    @unique(map: "email_UNIQUE") @db.VarChar(45)
   password           String                    @db.VarChar(256)
   userName           String                    @db.VarChar(45)
+  discriminator      String                    @db.Char(5)
   fullName           String                    @db.VarChar(100)
+  bio                String?                    @db.VarChar(255)
   age                Int
   cpf                String                    @unique(map: "cpf_UNIQUE") @db.VarChar(20)
   phone              String                    @db.VarChar(20)
@@ -26,6 +28,7 @@ model Users {
   UsersPasswordChange    UsersPasswordChange[]
   oAuthExe           OAuthExe []
   UsersWallet             UsersWallet?
+  @@unique([userName, discriminator])
 }
 
 model UsersEmailVerifications {
@@ -62,7 +65,7 @@ model UsersWallet {
   user         Users               @relation(fields: [userId], references: [id], onDelete: Cascade)
   deposits     WalletDeposit[]
   withdrawals  WalletWithdrawal[]
-  transactions walletTransactions[]
+  transactions WalletTransactions[]
 }
 
 model WalletDeposit {
@@ -108,15 +111,15 @@ enum WithdrawalStatus {
   completed
 }
 
-model walletTransactions {
+model WalletTransactions {
   id            Int          @id @default(autoincrement())
-  walletId      Int          @unique
+  walletId      Int          
   type          TransactionType
   amount        Decimal         @db.Decimal(18, 2)
   balanceBefore Decimal         @db.Decimal(18, 2)
   balanceAfter  Decimal         @db.Decimal(18, 2)
-  referenceId   Int?
-  referenceType String?         @db.VarChar(50)
+  entityId   Int?
+  entityType String?         @db.VarChar(50)
   metadata      Json?
   description   String?
   createdAt     DateTime        @default(now())
@@ -137,7 +140,7 @@ enum TransactionType {
 model SteamConnections {
   id             Int             @id @default(autoincrement())
   steamId        String          @unique
-  personaName    String
+  personaName    String          
   realName       String
   profileUrl     String
   avatarSmall    String
@@ -149,6 +152,9 @@ model SteamConnections {
   userId         Int             @unique
   isBanned       Boolean         @default(false)
   user           Users           @relation(fields: [userId], references: [id])
+
+  csShareCode    String          @db.VarChar(34)
+
   bansAccounts   SteamBansAccount[]
   bets           BetsCS2[]
 }

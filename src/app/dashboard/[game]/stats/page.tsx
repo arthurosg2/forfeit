@@ -13,6 +13,7 @@ import Card from '@/components/ui/Card'
 import Badge from '@/components/ui/Badge'
 import Button from '@/components/ui/Button'
 import { demoAnnouncements } from '@/lib/demoAnnouncements'
+import { useSession } from '../../SessionProvider'
 
 // Mock data - será substituído por dados reais da API
 const gameData: Record<string, { name: string; image: string; color: string }> = {
@@ -73,6 +74,7 @@ const challengeStats = [
 ]
 
 export default function GameStatsPage() {
+  const session = useSession()
   const params = useParams()
   const gameId = params.game as string
   const game = gameData[gameId] || gameData.valorant
@@ -84,14 +86,14 @@ export default function GameStatsPage() {
       <Sidebar />
 
       <div className="flex-1 flex flex-col min-h-screen">
-        <HeaderLogged />
+        <HeaderLogged userName={session.userName} discriminator={session.discriminator} />
 
         <main className="flex-1 px-6 py-6 overflow-y-auto">
           <div className="max-w-6xl mx-auto">
           <div className="mb-6">
             <EmailVerificationBanner
-              email="player123@email.com"
-              isVerified={false}
+              email={session.email}
+              isVerified={session.isVerified}
               onResendEmail={() => alert('Email de verificação reenviado!')}
             />
           </div>

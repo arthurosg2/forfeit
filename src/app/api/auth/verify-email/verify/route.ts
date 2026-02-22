@@ -1,13 +1,7 @@
-import { PrismaClient } from '@/generated/prisma/client';
-import { encrypt } from '@/lib/session';
 import crypto from "crypto";
-import { cookies } from "next/headers";
 import { NextRequest, NextResponse } from "next/server";
 import { recoverTokenCVE } from "@/lib/dataAccessLayer";
 import { updateVerifyAndTokenCVE, createSessionWithoutPassword } from '@/lib/dataAccessLayer';
-
-
-const prisma = new PrismaClient();
 
 export async function GET(req: NextRequest) {
   try {
@@ -15,7 +9,7 @@ export async function GET(req: NextRequest) {
     const token = URL.searchParams.get('token');
     
     if (!token) {
-      return NextResponse.redirect(`${req.nextUrl.origin}/auth/signin?error=token_missing`, { status: 303 });
+      return NextResponse.redirect(`${process.env.BASE_URL}/auth/signin?error=token_missing`, { status: 303 });
     }
     
     const tokenHashed = crypto.createHash("sha256").update(token).digest("hex");
@@ -26,12 +20,12 @@ export async function GET(req: NextRequest) {
     if (!await updateVerifyAndTokenCVE(dataTokenCVE)) {
       return NextResponse.json({ error: 'Failed to verify email.' }, { status: 500 });
     }
-
-    // Redireciona para o dashboard já autenticado
-    return NextResponse.redirect(`${req.nextUrl.origin}/dashboard`, { status: 303 });
+    console.log('Email verified successfully for user ID:', dataTokenCVE.userId);
     
+    // Redireciona para o dashboard já autenticado
+    return NextResponse.redirect(`${process.env.BASE_URL}/dashboard`, { status: 303 });
   } catch (error) {
     console.log('Error in GET /api/auth/verifyEmail/verify:', error);
-    return NextResponse.redirect(`${req.nextUrl.origin}/auth/signin?error=verification_failed`, { status: 303 });
+    return NextResponse.redirect(`${process.env.BASE_URL}/auth/signin?error=verification_failed`, { status: 303 });
   }
 }

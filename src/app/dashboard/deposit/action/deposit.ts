@@ -5,10 +5,9 @@ import crypto from "crypto";
 
 const prisma = new PrismaClient();
 
-export async function depositUserWallet(amount: string) {
+export async function depositUserWallet(amount: string , userId: number) {
     //review this here later add isverify session
     try{
-        const userId = 1; 
 
         const deposit = {
             amount: amount,
@@ -20,7 +19,7 @@ export async function depositUserWallet(amount: string) {
         } 
 
         const wallet = await prisma.usersWallet.findUnique({
-            where: { id: userId }
+            where: { userId: userId }
         });
 
         if (!wallet) {
@@ -82,8 +81,8 @@ export async function depositUserWallet(amount: string) {
                     amount: deposit.amount,
                     balanceBefore: wallet.balance,
                     balanceAfter: wallet.balance.add(deposit.amount),
-                    referenceId: walletDeposit.id,
-                    referenceType: 'deposit',
+                    entityId: walletDeposit.id,
+                    entityType: 'deposit',
                     metadata: deposit.metadata,
                     wallet: {   
                         connect: { id: wallet.id }

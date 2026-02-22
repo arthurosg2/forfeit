@@ -1,14 +1,13 @@
 'use client'
 
-import { useState } from 'react'
-import Image from 'next/image'
-import Header from '@/components/Header'
 import Footer from '@/components/Footer'
-import Card from '@/components/ui/Card'
+import Header from '@/components/Header'
 import Button from '@/components/ui/Button'
+import Card from '@/components/ui/Card'
+import Image from 'next/image'
 import { useRouter } from 'next/navigation'
-import GameAccountConnector from '@/components/GameAccountConnector'
-import BettingInterface from '@/components/BettingInterface'
+import { useState } from 'react'
+import BettingInterface from '../../../example/BettingInterface'
 
 export default function CounterStrike2Page() {
   const router = useRouter()

@@ -1,16 +1,18 @@
 'use client';
 
-import { useState } from 'react';
-import Link from 'next/link';
+import AnnouncementBanner from '@/components/AnnouncementBanner';
+import EmailVerificationBanner from '@/components/EmailVerificationBanner';
+import Footer from '@/components/Footer';
 import HeaderLogged from '@/components/HeaderLogged';
 import Sidebar from '@/components/Sidebar';
-import Footer from '@/components/Footer';
-import EmailVerificationBanner from '@/components/EmailVerificationBanner';
-import AnnouncementBanner from '@/components/AnnouncementBanner';
-import { withdrawalUserWallet } from '@/app/withdrawal/actions/withdrawal';
 import { demoAnnouncements } from '@/lib/demoAnnouncements';
+import Link from 'next/link';
+import { useState } from 'react';
+import { useSession } from '../SessionProvider';
+import { withdrawalUserWallet } from './actions/withdrawal';
 
 export default function DashboardWithdrawPage() {
+  const session = useSession()
   const [amount, setAmount] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -45,13 +47,13 @@ export default function DashboardWithdrawPage() {
     <div className="min-h-screen bg-slate-950 flex">
       <Sidebar />
       <div className="flex-1 flex flex-col min-h-screen">
-        <HeaderLogged />
+        <HeaderLogged userName={session.userName} discriminator={session.discriminator} />
         <main className="flex-1 px-6 py-6 overflow-y-auto">
           <div className="max-w-6xl mx-auto">
             <div className="mb-6">
               <EmailVerificationBanner
-                email="player123@email.com"
-                isVerified={false}
+                email={session.email}
+                isVerified={session.isVerified}
                 onResendEmail={() => alert('Email de verificação reenviado!')}
               />
             </div>

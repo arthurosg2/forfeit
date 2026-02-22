@@ -19,38 +19,34 @@ export async function register (email: string, password: string, username: strin
     const cookieStore = await cookies();
     
     const status = await resendVerificationEmail(email);
-      if (status.success) {
-        const session = await signIn('credentials', { email, password, headersList });
-        console.log('Login session:', session);
-        
-        const encryptedSession = await encrypt({ sessionId: session.sessionId, expiresAt: session.expiry });
-        
-        await cookieStore.set('session_id', encryptedSession, {
-          httpOnly: true,
-          path: '/',
-          maxAge: Math.floor((session.expiry.getTime() - new Date().getTime()) / 1000),
-          secure: process.env.NODE_ENV === 'production',
-          sameSite: 'lax',
-        });
-        
-        return { success: true, message: 'User registered successfully.', status: 200 };
-      } else {
-        logger.error('Failed to send verification email');
-        return { success: false, message: 'User registered but failed to send verification email.', status: 500 };
-      }
-
-
-
-
-      // return response;
-    } catch (error: any) {
-        if (error.code === 'P2002') {
-          return { success: false, message: 'Esse usuário já existe!', status: 400 };
-        }
-        logger.error(error);
-        console.log('Error during sign up:', error);
-        return { success: false, message: error.message || 'Internal Server Error', status: 500 };
+    if (status.success) {
+      const session = await signIn('credentials', { email, password, headersList });
+      console.log('Login session:', session);
+      
+      const encryptedSession = await encrypt({ sessionId: session.sessionId, userId: session.userId, expiresAt: session.expiry });
+      
+      await cookieStore.set('session_id', encryptedSession, {
+        httpOnly: true,
+        path: '/',
+        maxAge: Math.floor((session.expiry.getTime() - new Date().getTime()) / 1000),
+        secure: process.env.NODE_ENV === 'production',
+        sameSite: 'lax',
+      });
+      
+      return { success: true, message: 'User registered successfully.', status: 200 };
+    } else {
+      logger.error('Failed to send verification email');
+      return { success: false, message: 'User registered but failed to send verification email.', status: 500 };
     }
+    // return response;
+  } catch (error: any) {
+      if (error.code === 'P2002') {
+        return { success: false, message: 'Esse usuário já existe!', status: 400 };
+      }
+      logger.error(error);
+      console.log('Error during sign up:', error);
+      return { success: false, message: error.message || 'Internal Server Error', status: 500 };
+  }
 
 }
 
