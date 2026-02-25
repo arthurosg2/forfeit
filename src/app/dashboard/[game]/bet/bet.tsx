@@ -14,6 +14,7 @@ import Link from 'next/link'
 import { useParams, useRouter } from 'next/navigation'
 import { useEffect, useState } from 'react'
 import { useSession } from '../../SessionProvider'
+import placeDeduce from './action/deduce'
 
 const Footer = dynamic(() => import('@/components/Footer'), { ssr: true })
 
@@ -43,11 +44,13 @@ export default function DashboardBetPage({ cs2odds, valorantOdds, lolOdds }: { c
   const gameId = (params.game as string) || 'valorant'
 
   const [selectedAmount, setSelectedAmount] = useState<number | null>(null)
-  const [selectedChallenge, setSelectedChallenge] = useState<string | null>(null)
+  const [selectedChallenge, setSelectedChallenge] = useState<any>(null)
   const [isPlacing, setIsPlacing] = useState(false)
 
   const normalizedGameId = VALID_GAMES.includes(gameId as (typeof VALID_GAMES)[number]) ? gameId : 'valorant'
   const game = games.find(g => g.id === normalizedGameId)!
+  // const oddsForGame = normalizedGameId === 'valorant' ? valorantOdds : normalizedGameId === 'lol' ? lolOdds : cs2odds
+  // const selectedChallengeObj = selectedChallenge ? oddsForGame.find((c: any) => c.id === selectedChallenge) : null
 
   useEffect(() => {
     if (!VALID_GAMES.includes(gameId as (typeof VALID_GAMES)[number])) {
@@ -59,11 +62,18 @@ export default function DashboardBetPage({ cs2odds, valorantOdds, lolOdds }: { c
     if (!selectedAmount || !selectedChallenge) return
 
     setIsPlacing(true)
-    setTimeout(() => {
-      alert(`Aposta criada com sucesso!\nJogo: ${game.name}\nDesafio: ${selectedChallenge}\nValor: R$ ${selectedAmount.toFixed(2)}`)
+    
+    const response = await placeDeduce(session.userId, selectedChallenge.id, selectedAmount)
+
+    if (!response.success) {
+      alert(`Erro ao criar aposta: ${response.message}`)
       setIsPlacing(false)
-      router.push('/dashboard')
-    }, 1500)
+      return
+    }
+    alert(`Aposta criada com sucesso!\nJogo: ${game.name}\nDesafio: ${selectedChallenge}\nValor: R$ ${selectedAmount.toFixed(2)}`)
+
+    setIsPlacing(false)
+    router.push('/dashboard')
   }
 
   return (
@@ -71,7 +81,7 @@ export default function DashboardBetPage({ cs2odds, valorantOdds, lolOdds }: { c
       <Sidebar />
 
       <div className="flex-1 flex flex-col min-h-screen">
-        <HeaderLogged userName={session.userName} discriminator={session.discriminator} />
+        <HeaderLogged userName={session.userName} discriminator={session.discriminator} nextLevelXp={session.nextLevelXp} xp={session.xp} level={session.level}/>
 
         <main className="flex-1 px-6 py-6 overflow-y-auto">
           <div className="max-w-6xl mx-auto">
@@ -116,9 +126,9 @@ export default function DashboardBetPage({ cs2odds, valorantOdds, lolOdds }: { c
                   {(normalizedGameId === 'valorant' ? valorantOdds : normalizedGameId === 'lol' ? lolOdds : cs2odds).map((challenge: any) => (
                     <button
                       key={challenge.id}
-                      onClick={() => setSelectedChallenge(challenge.id)}
+                      onClick={() => setSelectedChallenge(challenge)}
                       className={`p-4 rounded-lg border-2 text-left transition-all ${
-                        selectedChallenge === challenge.id
+                        selectedChallenge === challenge
                           ? 'border-sky-500 bg-sky-500/10'
                           : 'border-slate-700 hover:border-slate-600'
                       }`}
@@ -171,46 +181,38 @@ export default function DashboardBetPage({ cs2odds, valorantOdds, lolOdds }: { c
                 </div>
 
                 {selectedAmount && selectedChallenge && (
-                  (() => {
-                    const desafios = normalizedGameId === 'valorant' ? valorantOdds : normalizedGameId === 'lol' ? lolOdds : cs2odds;
-                    const desafioSelecionado = desafios.find((c: any) => c.id === String(selectedChallenge));
-                    if (!desafioSelecionado) return null;
-                    const potencial = selectedAmount * desafioSelecionado.multiplier;
-                    return (
-                      <Card className="p-6 bg-gradient-to-r from-sky-500/10 to-cyan-500/10 border-sky-500/30">
-                        <h3 className="text-lg font-bold text-white mb-4">Resumo da Aposta</h3>
-                        <div className="space-y-3">
-                          <div className="flex items-center justify-between">
-                            <span className="text-gray-400">Jogo</span>
-                            <span className="text-white font-semibold">{game.name}</span>
-                          </div>
-                          <div className="flex items-center justify-between">
-                            <span className="text-gray-400">Desafio</span>
-                            <span className="text-white font-semibold">{desafioSelecionado.type}</span>
-                          </div>
-                          <div className="flex items-center justify-between">
-                            <span className="text-gray-400">Valor da Aposta</span>
-                            <span className="text-white font-semibold">R$ {selectedAmount.toFixed(2)}</span>
-                          </div>
-                          <div className="flex items-center justify-between">
-                            <span className="text-gray-400">Multiplicador</span>
-                            <span className="text-sky-400 font-semibold">{desafioSelecionado.multiplier}x</span>
-                          </div>
-                          <div className="pt-3 border-t border-slate-700 flex items-center justify-between">
-                            <span className="text-white font-bold">Ganho Potencial</span>
-                            <span className="text-green-400 font-bold text-2xl">R$ {potencial.toFixed(2)}</span>
-                          </div>
-                        </div>
-                        <Button
-                          className="w-full mt-6"
-                          onClick={handlePlaceBet}
-                          disabled={isPlacing}
-                        >
-                          {isPlacing ? 'Criando Aposta...' : 'Confirmar Aposta'}
-                        </Button>
-                      </Card>
-                    );
-                  })()
+                  <Card className="p-6 bg-gradient-to-r from-sky-500/10 to-cyan-500/10 border-sky-500/30">
+                    <h3 className="text-lg font-bold text-white mb-4">Resumo da Aposta</h3>
+                    <div className="space-y-3">
+                      <div className="flex items-center justify-between">
+                        <span className="text-gray-400">Jogo</span>
+                        <span className="text-white font-semibold">{game.name}</span>
+                      </div>
+                      <div className="flex items-center justify-between">
+                        <span className="text-gray-400">Desafio</span>
+                        <span className="text-white font-semibold">{selectedChallenge.type}</span>
+                      </div>
+                      <div className="flex items-center justify-between">
+                        <span className="text-gray-400">Valor da Aposta</span>
+                        <span className="text-white font-semibold">R$ {selectedAmount.toFixed(2)}</span>
+                      </div>
+                      <div className="flex items-center justify-between">
+                        <span className="text-gray-400">Multiplicador</span>
+                        <span className="text-sky-400 font-semibold">{selectedChallenge.odd}x</span>
+                      </div>
+                      <div className="pt-3 border-t border-slate-700 flex items-center justify-between">
+                        <span className="text-white font-bold">Ganho Potencial</span>
+                        <span className="text-green-400 font-bold text-2xl">R$ {(selectedAmount * selectedChallenge.odd).toFixed(2)}</span>
+                      </div>
+                    </div>
+                    <Button
+                      className="w-full mt-6"
+                      onClick={handlePlaceBet}
+                      disabled={isPlacing}
+                    >
+                      {isPlacing ? 'Criando Aposta...' : 'Confirmar Aposta'}
+                    </Button>
+                  </Card>
                 )}
               </Card>
             )}

@@ -22,7 +22,7 @@ const userData = {
   avatar: null,
   level: 15,
   xp: 2450,
-  xpToNextLevel: 3000,
+  xpTonextLevelXp: 3000,
   joinedAt: '15 de Janeiro, 2024',
   country: 'Brasil',
   bio: 'Jogador competitivo de VALORANT e LoL. Sempre buscando melhorar e ganhar!',
@@ -72,7 +72,7 @@ const recentActivity = [
   { id: '6', type: 'achievement', name: 'Veterano', date: '2 dias atrás' },
 ]
 
-export default function ProfilePage({ walletInfo }: any) {
+export default function ProfilePage({ walletInfo }: { walletInfo: any }) {
   const session = useSession()
   const [activeTab, setActiveTab] = useState<'overview' | 'stats' | 'achievements' | 'games'>('overview')
 
@@ -81,7 +81,7 @@ export default function ProfilePage({ walletInfo }: any) {
       <Sidebar />
 
       <div className="flex-1 flex flex-col min-h-screen">
-        <HeaderLogged userName={session.userName} discriminator={session.discriminator} />
+        <HeaderLogged userName={session.userName} discriminator={session.discriminator} nextLevelXp={session.nextLevelXp} xp={session.xp} level={session.level} />
 
         <main className="flex-1 px-6 py-6 overflow-y-auto">
           <div className="max-w-6xl mx-auto">
@@ -122,7 +122,7 @@ export default function ProfilePage({ walletInfo }: any) {
               <div className="flex-1 pb-2">
                 <div className="flex flex-wrap items-center gap-3 mb-2">
                   <h1 className="text-3xl font-bold text-white">{session.userName}</h1>
-                  <Badge variant="info">Nível {userData.level}</Badge>
+                  <Badge variant="info">Nível {session.level}</Badge>
                 </div>
                 <p className="text-gray-400 mb-1">@{session.userName+session.discriminator}</p>
                 <p className="text-gray-500 text-sm">Membro desde {session.createdAt.toLocaleDateString()} • {userData.country}</p>
@@ -152,13 +152,13 @@ export default function ProfilePage({ walletInfo }: any) {
           {/* XP Progress */}
           <Card className="p-4 mb-6">
             <div className="flex items-center justify-between mb-2">
-              <span className="text-gray-400">Progresso para Nível {userData.level + 1}</span>
-              <span className="text-sky-400 font-medium">{userData.xp} / {userData.xpToNextLevel} XP</span>
+              <span className="text-gray-400">Progresso para Nível {session.level + 1}</span>
+              <span className="text-sky-400 font-medium">{session.xp} / {session.nextLevelXp} XP</span>
             </div>
             <div className="h-3 bg-slate-700 rounded-full overflow-hidden">
               <div 
-                className="h-full bg-gradient-to-r from-sky-500 to-cyan-500 rounded-full transition-all"
-                style={{ width: `${(userData.xp / userData.xpToNextLevel) * 100}%` }}
+                className="h-full bg-gradient-to-r from-sky-500 to-cyan-500 rounded-full transition-all duration-300"
+                style={{ width: `${Math.min((session.xp / session.nextLevelXp) * 100, 100)}%` }}
               />
             </div>
           </Card>

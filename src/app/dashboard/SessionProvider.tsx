@@ -6,13 +6,17 @@ export const SessionContext = createContext<any>(null);
 
 export function SessionProvider({ 
   session, 
+  nextLevelXp,
   children 
 }: { 
   session: any; 
+  nextLevelXp: number; 
   children: React.ReactNode 
 }) {
+  // Inclui nextLevelXp no contexto
+  const value = nextLevelXp !== undefined ? { ...session, nextLevelXp } : session;
   return (
-    <SessionContext.Provider value={session}>
+    <SessionContext.Provider value={value}>
       {children}
     </SessionContext.Provider>
   );

@@ -32,6 +32,8 @@ export async function verifySession() {
               isVerified: true,
               discriminator: true,
               createdAt: true,
+              xp: true,
+              level: true,
             }
           }
         }
@@ -42,7 +44,7 @@ export async function verifySession() {
       return false
     }
 
-    return { sessionId: session.id, userId: session.user.id, email: session.user.email, fullName: session.user.fullName, userName: session.user.userName, isVerified: session.user.isVerified, discriminator: session.user.discriminator, createdAt: session.user.createdAt };
+    return { sessionId: session.id, userId: session.user.id, email: session.user.email, fullName: session.user.fullName, userName: session.user.userName, isVerified: session.user.isVerified, discriminator: session.user.discriminator, createdAt: session.user.createdAt, xp: session.user.xp, level: session.user.level };
   }catch (error) {
     throw error;
   }
@@ -64,6 +66,8 @@ export async function SignUp(email: string, password: string, username: string, 
                       userName: username,
                       discriminator: '#' + discriminator,
                       fullName,
+                      xp: 0,
+                      level: 1,
                       age,
                       cpf,
                       phone,
@@ -342,7 +346,7 @@ export async function getUserWalletAllInfo(userId: number) {
 
 export async function getGamesOdds() {
   try {
-    const ganeOdds = await prisma.gamesOdds.findMany({
+    const gameOdds = await prisma.gamesOdds.findMany({
       where: { isActive: true },
       select: {
         id: true,
@@ -353,8 +357,28 @@ export async function getGamesOdds() {
         difficulty: true,
       },
     });
+    
+    return gameOdds.map(o => ({
+      ...o,
+      odd: o.odd.toNumber()
+    }));
+  } catch (error) {
+    throw error;
+  }
+}
 
-    return ganeOdds;
+export async function getXpRequiredForNextLevel(level: number) {
+  try {
+    const levelInfo = await prisma.levels.findUnique({
+      where: { id: level },
+      select: { xpRequired: true }
+    });
+
+    if (!levelInfo) {
+      throw new Error('Level info not found for level: ' + level);
+    }
+
+    return levelInfo.xpRequired;
   } catch (error) {
     throw error;
   }

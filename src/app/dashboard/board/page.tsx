@@ -1,20 +1,20 @@
 'use client'
 
-import React, { useState } from 'react'
-import { usePathname } from 'next/navigation'
-import Image from 'next/image'
-import Link from 'next/link'
-import dynamic from 'next/dynamic'
-import HeaderLogged from '@/components/HeaderLogged'
-import Sidebar from '@/components/Sidebar'
 import AnnouncementBanner from '@/components/AnnouncementBanner'
 import EmailVerificationBanner from '@/components/EmailVerificationBanner'
-const Footer = dynamic(() => import('@/components/Footer'), { ssr: true })
-import Card from '@/components/ui/Card'
+import HeaderLogged from '@/components/HeaderLogged'
+import Sidebar from '@/components/Sidebar'
 import Badge from '@/components/ui/Badge'
 import Button from '@/components/ui/Button'
+import Card from '@/components/ui/Card'
 import { demoAnnouncements } from '@/lib/demoAnnouncements'
+import dynamic from 'next/dynamic'
+import Image from 'next/image'
+import Link from 'next/link'
+import { usePathname } from 'next/navigation'
+import { useState } from 'react'
 import { useSession } from '../SessionProvider'
+const Footer = dynamic(() => import('@/components/Footer'), { ssr: true })
 
 // Mock Data
 const activeBets = [
@@ -63,7 +63,7 @@ const tournaments = [
 // Para testar: mude para true para ver o card "nunca apostou"
 const userNeverBet = false
 
-export default function Board() {
+export default function dashboardPage() {
   const pathname = usePathname()
   const basePath = pathname?.startsWith('/demo') ? '/demo' : '/dashboard'
   const session = useSession()
@@ -78,7 +78,7 @@ export default function Board() {
 
       {/* Main Content */}
       <div className="flex-1 flex flex-col min-h-screen">
-        <HeaderLogged userName={session.userName} discriminator={session.discriminator} />
+        <HeaderLogged userName={session.userName} discriminator={session.discriminator} nextLevelXp={session.nextLevelXp} xp={session.xp} level={session.level}/>
 
         <main className="flex-1 px-6 py-6 overflow-y-auto">
           <div className="max-w-6xl mx-auto">

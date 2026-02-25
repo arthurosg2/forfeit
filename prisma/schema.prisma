@@ -15,8 +15,8 @@ model Users {
   userName           String    @db.VarChar(45)
   discriminator      String    @db.Char(5)
   fullName           String    @db.VarChar(100)
-  experience      Int      @default(0)    // XP acumulada
-  currentLevel Int      @default(1)    // Nível atual
+  xp      Int      @default(0)    // XP acumulada
+  level Int      @default(1)    // Nível atual
   bio                String?    @db.VarChar(255)
   age                Int
   cpf                String    @unique(map: "cpf_UNIQUE") @db.VarChar(20)
@@ -73,10 +73,16 @@ model UsersWallet {
   transactions WalletTransactions[]
 }
 
-model Level {
-  id          Int    @id @default(autoincrement())
-  level       Int    @unique
+model Levels {
+  id          Int      @id @default(autoincrement())
   xpRequired  Int
+  reward      String?  @db.VarChar(255)
+  badge       String?  @db.VarChar(100)
+  color       String?  @db.VarChar(20)
+  description String?  @db.VarChar(255)
+  unlocks     String?  @db.VarChar(255)
+  type        String?  @db.VarChar(50)   // Tipo do nível (ex: Beginner, Expert, Legendary)
+  createdAt   DateTime @default(now())
 }
 
 model LevelLog {
@@ -238,7 +244,7 @@ model Decuces {
   matchHistoryId    Int?   @unique 
   gamesOddsId Int   
   amount     Decimal   @db.Decimal(18, 2)
-  odds       Decimal   @db.Decimal(6, 2)
+  odd       Decimal   @db.Decimal(6, 2)
   status     Deducetatus @default(waiting)
   payout     Decimal  @db.Decimal(18, 2)
 

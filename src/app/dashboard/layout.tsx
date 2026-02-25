@@ -1,6 +1,8 @@
 import { verifySession } from '@/lib/dataAccessLayer';
 import { redirect } from 'next/navigation';
 import { SessionProvider } from './SessionProvider';
+import { getXpRequiredForNextLevel} from '@/lib/dataAccessLayer';
+
 
 export default async function DashboardLayout({ children }: { children: React.ReactNode }) {
   const session = await verifySession();
@@ -8,8 +10,10 @@ export default async function DashboardLayout({ children }: { children: React.Re
     redirect('/auth/signin');
   }
   
+  const nextLevelXp = await getXpRequiredForNextLevel(session.level + 1);
+  
   return (
-    <SessionProvider session={session}>
+    <SessionProvider session={session} nextLevelXp={nextLevelXp}>
       {children}
     </SessionProvider>
   );

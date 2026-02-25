@@ -29,7 +29,7 @@ const voucherHistory = [
   { id: '2', code: 'FIRSTWIN', value: 25.00, used: true, usedAt: '20/01/2024', expiresAt: '31/12/2024' },
   { id: '3', code: 'STREAK7', value: 100.00, used: false, expiresAt: '31/03/2024' },
 ]
-export default function WalletPage({ walletInfo }: any) {
+export default function WalletPage({ walletInfo }: { walletInfo: any }) {
   const [activeTab, setActiveTab] = useState<'overview' | 'history' | 'voucher'>('overview')
   const session = useSession();
 
@@ -67,7 +67,7 @@ export default function WalletPage({ walletInfo }: any) {
       <Sidebar />
 
       <div className="flex-1 flex flex-col min-h-screen">
-        <HeaderLogged userName={session.userName} discriminator={session.discriminator} />
+        <HeaderLogged userName={session.userName} discriminator={session.discriminator} nextLevelXp={session.nextLevelXp} xp={session.xp} level={session.level} />
 
         <main className="flex-1 px-6 py-6 overflow-y-auto">
           <div className="max-w-6xl mx-auto">

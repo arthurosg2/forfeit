@@ -92,19 +92,19 @@ export async function depositUserWallet(amount: string , userId: number) {
             
             const userXp = await tx.users.update({
                 where: { id: userId },
-                data: { experience: { increment: 150 } },
-                select: { experience: true, currentLevel: true }
+                data: { xp: { increment: 150 } },
+                select: { xp: true, level: true }
             });
 
-            const level = await tx.level.findFirst({
-                where: { xpRequired: { lte: userXp.experience } },
+            const level = await tx.levels.findFirst({
+                where: { xpRequired: { lte: userXp.xp } },
                 orderBy: { xpRequired: 'desc' }
             });
 
-            if (level && level.level > userXp.currentLevel) {
+            if (level && level.id > userXp.level) {
                 await tx.users.update({
                     where: { id: userId },
-                    data: { currentLevel: level.level }
+                    data: { level: level.id }
                 });
             }
 
