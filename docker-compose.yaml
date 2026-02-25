@@ -1,3 +1,5 @@
+version: '3.8'
+
 services:
   plataform:
     build:
@@ -12,8 +14,10 @@ services:
     env_file:
       - .env
     environment:
-      - DATABASE_URL=mysql://root:forfeit@mysql:3306/forfeit
-      - HOSTNAME=0.0.0.0
+      DATABASE_URL: mysql://root:forfeit@mysql:3306/forfeit
+      HOSTNAME: 0.0.0.0
+      CHOKIDAR_USEPOLLING: true
+      WATCHPACK_POLLING: true
     depends_on:
       mysql:
         condition: service_healthy
@@ -30,7 +34,7 @@ services:
       context: .
       dockerfile: ./.docker/mysql/dockerFile
     container_name: forfeit-mysql
-    restart: always
+    restart: unless-stopped
     ports:
       - "3306:3306"
     environment:

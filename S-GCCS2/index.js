@@ -1,6 +1,6 @@
 // server/match/index.js
 // Serviço Node.js para buscar dados de partidas CS2/CSGO via Steam GC
-
+try { require('dotenv').config(); } catch (e) {}
 const SteamUser = require('steam-user');
 const NodeCS2 = require('node-cs2');
 const express = require('express');
