@@ -3,8 +3,8 @@ import Link from 'next/link'
 export default function Footer() {
   return (
     <footer className="bg-slate-900/70 backdrop-blur-sm border-t border-slate-800/60 mt-auto">
-      <div className="container mx-auto px-6 py-12">
-        <div className="grid grid-cols-2 md:grid-cols-5 gap-8">
+      <div className="container mx-auto px-4 sm:px-6 py-8 sm:py-12">
+        <div className="grid grid-cols-2 md:grid-cols-5 gap-6 md:gap-8">
           {/* Logo e descrição */}
           <div className="col-span-2 md:col-span-1 space-y-4">
             <Link href="/" className="flex items-center space-x-3">
@@ -77,8 +77,8 @@ export default function Footer() {
         </div>
         
         {/* Security Badges */}
-        <div className="border-t border-slate-800/50 mt-8 pt-8">
-          <div className="flex flex-wrap items-center justify-center gap-6 mb-6">
+        <div className="border-t border-slate-800/50 mt-6 sm:mt-8 pt-6 sm:pt-8">
+          <div className="flex flex-wrap items-center justify-center gap-4 sm:gap-6 mb-4 sm:mb-6">
             <div className="flex items-center gap-2 text-gray-500 text-sm">
               <span className="text-green-400">🔒</span>
               SSL Seguro
@@ -99,8 +99,8 @@ export default function Footer() {
         </div>
 
         {/* Copyright */}
-        <div className="border-t border-slate-800/50 pt-6">
-          <div className="flex flex-col md:flex-row justify-between items-center gap-4">
+        <div className="border-t border-slate-800/50 pt-4 sm:pt-6">
+          <div className="flex flex-col md:flex-row justify-between items-center gap-3 sm:gap-4 text-center md:text-left">
             <p className="text-gray-400 text-sm">
               © 2026 ForFeit. Todos os direitos reservados.
             </p>
