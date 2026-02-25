@@ -1,8 +1,6 @@
-import { PrismaClient } from '@/generated/prisma/client';
 import { NextRequest, NextResponse } from 'next/server';
 import { saveSteamConnection } from './model/db';
 import { decrypt } from '@/lib/session';
-const prisma = new PrismaClient();
 
 export async function GET(req: NextRequest) {
     try{
@@ -24,14 +22,14 @@ export async function GET(req: NextRequest) {
         console.log('Session ID:', sessionId);
         
         if (!sessionId) {
-            return NextResponse.redirect(`${req.nextUrl.origin}/auth/signin`);
+            return NextResponse.redirect(`${process.env.BASE_URL}/auth/signin`);
         }
         
         const decryptedSession = await decrypt(sessionId);
         
         await saveSteamConnection(decryptedSession!.userId, openId!, dataSummaries!, dataBans!);
 
-        return NextResponse.redirect(`${req.nextUrl.origin}/dashboard`);
+        return NextResponse.redirect(`${process.env.BASE_URL}/dashboard`);
 
     } catch (error) {
     console.error('Error connecting Steam account:', error);

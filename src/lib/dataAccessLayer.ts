@@ -42,7 +42,7 @@ export async function verifySession() {
       return false
     }
 
-    return { userId: session.user.id, email: session.user.email, fullName: session.user.fullName, userName: session.user.userName, isVerified: session.user.isVerified, discriminator: session.user.discriminator, createdAt: session.user.createdAt };
+    return { sessionId: session.id, userId: session.user.id, email: session.user.email, fullName: session.user.fullName, userName: session.user.userName, isVerified: session.user.isVerified, discriminator: session.user.discriminator, createdAt: session.user.createdAt };
   }catch (error) {
     throw error;
   }

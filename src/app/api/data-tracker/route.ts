@@ -27,9 +27,9 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
-  const url = `https://api.steampowered.com/ICSGOPlayers_730/GetNextMatchSharingCode/v1/?key=${process.env.STEAM_API_KEY}&steamid=76561198126154473&steamidkey=9BBW-R48HJ-5Y2Q&knowncode=CSGO-N8E4v-Z7uxK-3FHWV-EDNFi-SuHaA`;
+  const url = `https://api.steampowered.com/ICSGOPlayers_730/GetNextMatchSharingCode/v1/?key=${process.env.STEAM_WEB_API_KEY}&steamid=76561198126154473&steamidkey=9BBW-R48HJ-5Y2Q&knowncode=CSGO-N8E4v-Z7uxK-3FHWV-EDNFi-SuHaA`;
 
-  const response = await fetch(url)
+  const response = await fetch(url);
 
   if (!response.ok) {
     console.log("Failed to fetch match data from Steam API:", response.statusText);

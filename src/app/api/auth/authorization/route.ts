@@ -57,7 +57,7 @@ export async function GET(req: NextRequest) {
         if(req.cookies.get("session_id")) {
             const session = await verifySession();
             if (session) {
-                await registerUserAuthexe(session.userId, oAuthExe.code!);
+                await registerUserAuthexe(session.sessionId, oAuthExe.code!);
                 return NextResponse.redirect(`${redirect_uri}?code=${oAuthExe.code}`);
             }
         }
