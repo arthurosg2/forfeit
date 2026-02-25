@@ -1,7 +1,5 @@
 "use server";
-
 import { PrismaClient } from '@/generated/prisma/client';
-import { use } from 'react';
 
 const prisma = new PrismaClient();
 
@@ -20,7 +18,7 @@ export default async function (userId: number, challengeId: number, amount: numb
 
         // Check user wallet balance
         const wallet = await prisma.usersWallet.findUnique({
-            where: { userId: userId },
+            where: { userId: userId, is_locked: false },
         });
         if (!wallet) {
             return { success: false, message: "Carteira do usuário não encontrada.", status: 400 };
@@ -69,8 +67,8 @@ export default async function (userId: number, challengeId: number, amount: numb
 
                 // Deduct bet amount from user wallet
                 await tx.usersWallet.update({
-                    where: { userId: userId },
-                    data: { balance: { decrement: amount } },
+                    where: { userId: userId, version: wallet.version, is_locked: false },
+                    data: { balance: { decrement: amount }, version: { increment: 1 } },
                 });
 
                 // Log the wallet transaction
@@ -89,7 +87,7 @@ export default async function (userId: number, challengeId: number, amount: numb
                 
                 const userXp = await tx.users.update({
                     where: { id: userId },
-                    data: { xp: { increment: 200 } },
+                    data: { xp: { increment: betEvent.odd.toNumber() * 250 } },
                     select: { xp: true, level: true }
                 });
 
@@ -119,6 +117,7 @@ export default async function (userId: number, challengeId: number, amount: numb
         return { success: true, message: "Bet placed successfully.", status: 200 };
     } catch (error) {
         console.error("Error processing bet:", error);
+
         return { success: false, message: "Failed to place bet.", status: 500 };
     }
 }

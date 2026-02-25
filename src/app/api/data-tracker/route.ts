@@ -55,7 +55,8 @@ export async function POST(request: NextRequest) {
   const bet = await prisma.decuces.findFirst({
     where: {
       userId: tokenData.oAuthExe.userId!,
-      status: "waiting"
+      status: "waiting",
+      is_locked: false
     },
   });
   
@@ -64,10 +65,6 @@ export async function POST(request: NextRequest) {
     console.log("Aposta não encontrada:", bet);
     return NextResponse.json({ message: "No data found" }, { status: 404 });
   } 
-  
-  if (bet.status !== "waiting") {
-    return NextResponse.json({ error: `Bet already resolved with status: ${bet.status}` }, { status: 409 });
-  }
   
   const moreResults = await fetch("http://localhost:3001/fetch-match", {
     method: "POST",
@@ -146,29 +143,23 @@ export async function POST(request: NextRequest) {
   await prisma.$transaction(async (tx) => {
     // Atualizar status da aposta
     await tx.decuces.update({
-      where: { id: bet.id, version: bet.version },
+      where: { id: bet.id, version: bet.version, status: "waiting", is_locked: false },
       data: {
         status: betWon ? "won" : "lost",
         resolvedAt: new Date(),
-        payoutStatus: "pending",
+        payoutStatus: "paid",
+        payoutAt: new Date(),
+        resolvedReason: "Bet won - payout credited",
+        paymentIdempotencyKey: `payout-${bet.id}-${Date.now()}`,
+        version: { increment: 1 },
       },
     });
 
     // Se a aposta foi ganha, creditar o payout na carteira do usuário
     if (betWon) {
       await tx.usersWallet.update({
-        where: { userId: tokenData.oAuthExe.userId!, version: wallet!.version, is_locked: false },
-        data: { balance: { increment: bet.payout } },
-      });
-      await tx.decuces.update({
-        where: { id: bet.id, version: bet.version, payoutStatus: "pending", status: "won" },
-        data: {
-          payoutAt: new Date(),
-          resolvedAt: new Date(),
-          resolvedReason: "Bet won - payout credited",
-          paymentIdempotencyKey: `payout-${bet.id}-${Date.now()}`,
-          payoutStatus: "paid",
-        },
+        where: { userId: tokenData.oAuthExe.userId!, version: wallet.version, is_locked: false },
+        data: { balance: { increment: bet.payout }, version: { increment: 1 } },
       });
     } else {
       await tx.decuces.update({
@@ -177,6 +168,7 @@ export async function POST(request: NextRequest) {
           resolvedAt: new Date(),
           resolvedReason: "Bet lost - no payout",
           payoutStatus: "not_paid",
+          version: { increment: 1 },
         },
       });
     }

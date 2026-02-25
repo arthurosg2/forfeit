@@ -18,14 +18,11 @@ export async function withdrawalUserWallet(amount: string) {
         } 
 
         const wallet = await prisma.usersWallet.findUnique({
-            where: { id: userId }
+            where: { id: userId, is_locked: false },
         });
 
         if (!wallet) {
             throw new Error('Carteira não encontrada');
-        }
-        if (wallet.is_locked) {
-            throw new Error('Carteira bloqueada');
         }
         if (wallet.balance.toNumber() < Number(amount)) {
             throw new Error('Saldo insuficiente');

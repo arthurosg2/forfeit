@@ -10,7 +10,7 @@ export async function depositUserWallet(amount: string , userId: number) {
     try{
 
         const deposit = {
-            amount: amount,
+            amount: Number(amount),
             provider: '...',
             transactionCode: `DEP-${Date.now()}-${crypto.randomBytes(6).toString("hex")}`,
             metadata: { info: 'Depósito inicial' },
@@ -19,14 +19,11 @@ export async function depositUserWallet(amount: string , userId: number) {
         } 
 
         const wallet = await prisma.usersWallet.findUnique({
-            where: { userId: userId }
+            where: { userId: userId, is_locked: false },
         });
 
         if (!wallet) {
             return {success: false, message: 'Carteira não encontrada', status: 404}
-        }
-        if (wallet.is_locked) {
-            return {success: false, message: 'Carteira bloqueada', status: 423}
         }
 
         const walletDeposit = await prisma.walletDeposit.create({
@@ -92,7 +89,7 @@ export async function depositUserWallet(amount: string , userId: number) {
             
             const userXp = await tx.users.update({
                 where: { id: userId },
-                data: { xp: { increment: 150 } },
+                data: { xp: { increment: (deposit.amount * 1.8) } },
                 select: { xp: true, level: true }
             });
 
