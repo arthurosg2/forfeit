@@ -77,7 +77,7 @@ export default function DashboardDepositPage() {
     <div className="flex-1 min-h-0 min-w-0 flex bg-black">
       <Sidebar />
       <div className="flex-1 flex flex-col min-h-0 min-w-0">
-        <HeaderLogged userName={session.userName} discriminator={session.discriminator} />
+        <HeaderLogged userName={session.userName} discriminator={session.discriminator} nextLevelXp={session.nextLevelXp} xp={session.xp} level={session.level} />
         <div className="flex-1 min-h-0 overflow-y-auto flex flex-col bg-gradient-to-b from-slate-950 via-black to-cyan-950/20">
         <main className="flex-1 px-4 py-4 sm:px-6 sm:py-6">
           <div className="max-w-6xl mx-auto">

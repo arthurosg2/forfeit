@@ -40,7 +40,7 @@ const mockNotifications: Notification[] = [
   { id: '4', type: 'reward', title: 'Missão completa', message: 'Você completou 5 vitórias semanais! +50 tokens', time: '2h', read: true },
 ]
 
-export default function HeaderLogged({ userName, discriminator }: { userName?: string; discriminator?: string }) {
+export default function HeaderLogged({ userName, discriminator, nextLevelXp, xp, level }: { userName?: string; discriminator?: string; nextLevelXp?: number; xp?: number; level?: number }) {
   const pathname = usePathname()
   const [isMenuOpen, setIsMenuOpen] = useState(false)
   const [isNotificationsOpen, setIsNotificationsOpen] = useState(false)
@@ -254,9 +254,12 @@ export default function HeaderLogged({ userName, discriminator }: { userName?: s
                       </div>
                     </div>
                     <div className="mt-3 flex items-center gap-2">
-                      <Badge variant="info">Nível {mockUser.level}</Badge>
+                      <Badge variant="info">Nível {level}</Badge>
                       <div className="flex-1 h-2 bg-slate-700 rounded-full overflow-hidden">
-                        <div className="h-full bg-gradient-to-r from-sky-500 to-cyan-500 w-3/4"></div>
+                        <div
+                          className="h-full bg-gradient-to-r from-sky-500 to-cyan-500"
+                          style={{ width: `${Math.min(((xp ?? 0) / (nextLevelXp ?? 1)) * 100, 100)}%` }}
+                        ></div>
                       </div>
                     </div>
                   </div>

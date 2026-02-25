@@ -79,7 +79,7 @@ export async function withdrawalUserWallet(amount: string) {
             
             await tx.walletTransactions.create({
                 data: {
-                    type: 'withdrawal',
+                    reason: 'withdrawal',
                     amount: -withdrawal.amount,
                     balanceBefore: wallet.balance,
                     balanceAfter: wallet.balance.sub(withdrawal.amount),

@@ -22,7 +22,7 @@ const userData = {
   avatar: null,
   level: 15,
   xp: 2450,
-  xpToNextLevel: 3000,
+  xpTonextLevelXp: 3000,
   joinedAt: '15 de Janeiro, 2024',
   country: 'Brasil',
   bio: 'Jogador competitivo de VALORANT e LoL. Sempre buscando melhorar e ganhar!',
@@ -72,7 +72,7 @@ const recentActivity = [
   { id: '6', type: 'achievement', name: 'Veterano', date: '2 dias atrás' },
 ]
 
-export default function ProfilePage({ walletInfo }: any) {
+export default function ProfilePage({ walletInfo }: { walletInfo: any }) {
   const session = useSession()
   const [activeTab, setActiveTab] = useState<'overview' | 'stats' | 'achievements' | 'games'>('overview')
 
@@ -80,7 +80,7 @@ export default function ProfilePage({ walletInfo }: any) {
     <div className="flex-1 min-h-0 min-w-0 flex bg-slate-950">
       <Sidebar />
       <div className="flex-1 flex flex-col min-h-0 min-w-0">
-        <HeaderLogged userName={session.userName} discriminator={session.discriminator} />
+        <HeaderLogged userName={session.userName} discriminator={session.discriminator} nextLevelXp={session.nextLevelXp} xp={session.xp} level={session.level} />
         <div className="flex-1 min-h-0 overflow-y-auto flex flex-col">
         <main className="flex-1 px-4 py-4 sm:px-6 sm:py-6">
           <div className="max-w-6xl mx-auto">
@@ -121,7 +121,7 @@ export default function ProfilePage({ walletInfo }: any) {
               <div className="flex-1 pb-2">
                 <div className="flex flex-wrap items-center gap-3 mb-2">
                   <h1 className="text-3xl font-bold text-white">{session.userName}</h1>
-                  <Badge variant="info">Nível {userData.level}</Badge>
+                  <Badge variant="info">Nível {session.level}</Badge>
                 </div>
                 <p className="text-gray-400 mb-1">@{session.userName+session.discriminator}</p>
                 <p className="text-gray-500 text-sm">Membro desde {session.createdAt.toLocaleDateString()} • {userData.country}</p>
@@ -151,13 +151,13 @@ export default function ProfilePage({ walletInfo }: any) {
           {/* XP Progress */}
           <Card className="p-4 mb-6">
             <div className="flex items-center justify-between mb-2">
-              <span className="text-gray-400">Progresso para Nível {userData.level + 1}</span>
-              <span className="text-sky-400 font-medium">{userData.xp} / {userData.xpToNextLevel} XP</span>
+              <span className="text-gray-400">Progresso para Nível {session.level + 1}</span>
+              <span className="text-sky-400 font-medium">{session.xp} / {session.nextLevelXp} XP</span>
             </div>
-            <div className="h-3 w-full bg-slate-700 rounded-full overflow-hidden" role="progressbar" aria-valuenow={userData.xp} aria-valuemin={0} aria-valuemax={userData.xpToNextLevel}>
-              <div 
+            <div className="h-3 w-full bg-slate-700 rounded-full overflow-hidden" role="progressbar" aria-valuenow={session.xp} aria-valuemin={0} aria-valuemax={session.nextLevelXp}>
+              <div
                 className="h-full min-w-0 max-w-full bg-gradient-to-r from-sky-500 to-cyan-500 rounded-full transition-all duration-300"
-                style={{ width: userData.xpToNextLevel > 0 ? `${Math.min(100, Math.max(0, (userData.xp / userData.xpToNextLevel) * 100))}%` : '0%' }}
+                style={{ width: session.nextLevelXp > 0 ? `${Math.min(100, Math.max(0, (session.xp / session.nextLevelXp) * 100))}%` : '0%' }}
               />
             </div>
           </Card>

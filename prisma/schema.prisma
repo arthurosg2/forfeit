@@ -9,27 +9,30 @@ datasource db {
 }
 
 model Users {
-  id                 Int                       @id @unique(map: "Id_UNIQUE") @default(autoincrement())
-  email              String                    @unique(map: "email_UNIQUE") @db.VarChar(45)
-  password           String                    @db.VarChar(256)
-  userName           String                    @db.VarChar(45)
-  discriminator      String                    @db.Char(5)
-  fullName           String                    @db.VarChar(100)
-  xpTotal      Int      @default(0)    // XP acumulada
-  currentLevel Int      @default(1)    // Nível atual
-  bio                String?                    @db.VarChar(255)
+  id                 Int      @id @unique(map: "Id_UNIQUE") @default(autoincrement())
+  email              String    @unique(map: "email_UNIQUE") @db.VarChar(45)
+  password           String    @db.VarChar(256)
+  userName           String    @db.VarChar(45)
+  discriminator      String    @db.Char(5)
+  fullName           String    @db.VarChar(100)
+  xp      Int      @default(0)    // XP acumulada
+  level Int      @default(1)    // Nível atual
+  bio                String?    @db.VarChar(255)
   age                Int
-  cpf                String                    @unique(map: "cpf_UNIQUE") @db.VarChar(20)
-  phone              String                    @db.VarChar(20)
-  createdAt          DateTime                  @default(now())
-  isVerified         Boolean                   @default(false)
-  isBanned           Boolean                   @default(false)
+  cpf                String    @unique(map: "cpf_UNIQUE") @db.VarChar(20)
+  phone              String    @db.VarChar(20)
+  createdAt          DateTime  @default(now())
+  isVerified         Boolean   @default(false)
+  isBanned           Boolean   @default(false)
   UserSessions           UserSessions[]
   SteamConnections    SteamConnections[]
   UsersEmailVerifications UsersEmailVerifications[]
   UsersPasswordChange    UsersPasswordChange[]
   oAuthExe           OAuthExe []
+  levelLogs    LevelLog[]
+  achievements Achievement[]
   UsersWallet             UsersWallet?
+  Deduce           Decuces[]
   @@unique([userName, discriminator])
 }
 
@@ -70,22 +73,41 @@ model UsersWallet {
   transactions WalletTransactions[]
 }
 
-model Level {
-  id          Int    @id @default(autoincrement())
-  level       Int    @unique
+model Levels {
+  id          Int      @id @default(autoincrement())
   xpRequired  Int
+  reward      String?  @db.VarChar(255)
+  badge       String?  @db.VarChar(100)
+  color       String?  @db.VarChar(20)
+  description String?  @db.VarChar(255)
+  unlocks     String?  @db.VarChar(255)
+  type        String?  @db.VarChar(50)   // Tipo do nível (ex: Beginner, Expert, Legendary)
+  createdAt   DateTime @default(now())
 }
 
 model LevelLog {
   id         Int      @id @default(autoincrement())
   userId     Int
-  xpAmount   Int      LevelReason
-  reason     String   @db.VarChar(100) // Ex: "missão", "aposta", "bônus", etc
-  entityId
-  entityType  String?  @db.VarChar(100) // ID de referência opcional (ex: id da missão, aposta, etc)
+  xpAmount   Int      
+  reason     LevelReason
+  entityId   Int @unique
+  entityType  String  @db.VarChar(100)
   createdAt  DateTime @default(now())
 
   user       Users    @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model Achievement {
+  id          String   @id @default(cuid())
+  userId      Int
+  name        String
+  description String
+  icon        String
+  unlocked    Boolean  @default(false)
+  progress    Int?     // percentual 0-100
+  unlockedAt  DateTime?
+
+  user         Users               @relation(fields: [userId], references: [id], onDelete: Cascade)
 }
 
 enum LevelReason{
@@ -148,8 +170,8 @@ model WalletTransactions {
   amount        Decimal         @db.Decimal(18, 2)
   balanceBefore Decimal         @db.Decimal(18, 2)
   balanceAfter  Decimal         @db.Decimal(18, 2)
-  entityId   Int?
-  entityType String?         @db.VarChar(50)
+  entityId   Int       @unique
+  entityType String         @db.VarChar(50)
   metadata      Json?
   description   String?
   createdAt     DateTime        @default(now())
@@ -187,7 +209,6 @@ model SteamConnections {
   authenticationCode String?          @db.VarChar(34)
 
   bansAccounts   SteamBansAccount[]
-  bets           BetsCS2[]
 }
 
 model SteamBansAccount {
@@ -217,14 +238,14 @@ model UserSessions {
   user      Users    @relation(fields: [userId], references: [id])
 }
 
-model BetsCS2 {
+model Decuces {
   id         Int    @id @default(autoincrement())
-  steamId    String    
+  userId     Int
   matchHistoryId    Int?   @unique 
-  oddEventId Int   
+  gamesOddsId Int   
   amount     Decimal   @db.Decimal(18, 2)
-  odds       Decimal   @db.Decimal(6, 2)
-  status     BetStatus @default(waiting)
+  odd       Decimal   @db.Decimal(6, 2)
+  status     Deducetatus @default(waiting)
   payout     Decimal  @db.Decimal(18, 2)
 
   // Pagamento
@@ -233,9 +254,9 @@ model BetsCS2 {
   paymentIdempotencyKey String?         @unique
 
   // Relacionamentos
-  steamConn SteamConnections @relation(fields: [steamId], references: [steamId])
+  user       Users     @relation(fields: [userId], references: [id])
   match     MatchHistory?    @relation(fields: [matchHistoryId], references: [id])
-  oddEvent  OddEvent         @relation(fields: [oddEventId], references: [id])
+  gamesOdds  GamesOdds         @relation(fields: [gamesOddsId], references: [id])
 
   // Auditoria
   createdAt      DateTime  @default(now())
@@ -248,7 +269,7 @@ model BetsCS2 {
   is_locked Boolean  @default(false)
 }
 
-enum BetStatus {
+enum Deducetatus {
   waiting
   won
   lost
@@ -263,22 +284,69 @@ enum BetPayoutStatus {
   pending
 }
 
-model OddEvent {
+model GamesOdds {
   id          Int      @id @default(autoincrement())
-  type        OddType  // tipo do evento (win, kills, etc)
-  odds        Decimal  @db.Decimal(6, 2)
+  game        GameType
+  type        String 
+  typeIdentifier         OddType  // tipo do evento (win, kills, etc)
+  odd        Decimal  @db.Decimal(6, 2)
   description String?  // descrição do evento/odd
   params_json Json?    // parâmetros extras (ex: thresholds, limites)
+  difficulty   difficultyType
+
   createdAt   DateTime @default(now())
 
-  bets BetsCS2[]
+  isActive    Boolean  
+
+  Deduce Decuces[]
 }
+
+enum difficultyType{
+  Facil
+  Medio
+  Dificil
+  Impossivel
+}
+
+enum GameType {
+  CounterStrike2
+  LeagueOfLegends
+  Valorant
+  Dota2
+  Fortnite
+  PUBG
+  Overwatch
+  Apex
+  // Adicione outros jogos conforme necessário
+}
+
 
 enum OddType {
   match_win
-  kd_over
   kills_over
-  kills_under
+  deaths_under
+  kd_over
+  rounds
+  mvp
+  ace
+  headshot
+  eco_win
+  pistol_round
+  team_wipe
+  most_kills
+  least_deaths
+  multi_kill_round
+  first_blood
+  first_tower
+  baron_kill
+  dragon_kill
+  player_kills_over
+  player_deaths_under
+  pentakill
+  assist_over
+  turret_destroyed
+  spike_plant
+  clutch
 }
 
 model MatchHistory {
@@ -287,7 +355,7 @@ model MatchHistory {
   jsonData   Json
   createdAt DateTime    @default(now())
   results   MatchResult?
-  bet       BetsCS2?
+  bet       Decuces?
 }
 
 model MatchResult {

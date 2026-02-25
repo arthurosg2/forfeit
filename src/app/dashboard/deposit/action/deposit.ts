@@ -77,7 +77,7 @@ export async function depositUserWallet(amount: string , userId: number) {
             
             await tx.walletTransactions.create({
                 data: {
-                    type: 'deposit',
+                    reason: 'deposit',
                     amount: deposit.amount,
                     balanceBefore: wallet.balance,
                     balanceAfter: wallet.balance.add(deposit.amount),
@@ -89,6 +89,25 @@ export async function depositUserWallet(amount: string , userId: number) {
                     }
                 }
             });
+            
+            const userXp = await tx.users.update({
+                where: { id: userId },
+                data: { xp: { increment: 150 } },
+                select: { xp: true, level: true }
+            });
+
+            const level = await tx.levels.findFirst({
+                where: { xpRequired: { lte: userXp.xp } },
+                orderBy: { xpRequired: 'desc' }
+            });
+
+            if (level && level.id > userXp.level) {
+                await tx.users.update({
+                    where: { id: userId },
+                    data: { level: level.id }
+                });
+            }
+
             return;
         }, { 
             timeout: 20000,  

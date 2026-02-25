@@ -2,6 +2,7 @@ import { getUserWalletAllInfo } from '@/lib/dataAccessLayer'
 import { decrypt } from '@/lib/session'
 import { cookies } from 'next/headers'
 import WalletPage from './wallet'
+import { redirect } from 'next/navigation';
 
 export default async function walletSSR() {
   const cookieStore = await cookies();
@@ -10,7 +11,7 @@ export default async function walletSSR() {
 
   const sessionCookie = sessionIdCookie.value
   const sessionData = await decrypt(sessionCookie)
-  if (!sessionData) return null
+  if (!sessionData) return redirect('/auth/signin')
 
   // Chamada direta ao DB, sem fetch
   const walletInfo = await getUserWalletAllInfo(sessionData.userId)
