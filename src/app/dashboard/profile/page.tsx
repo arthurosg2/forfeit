@@ -16,7 +16,5 @@ export default async function profileSSR() {
   // Chamada direta ao DB, sem fetch
   const walletInfo = await getUserWalletAllInfo(sessionData.userId)
 
-  console.log('Wallet info in SSR:', walletInfo)  
   return <ProfilePage walletInfo={walletInfo} />
 }
-

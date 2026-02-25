@@ -14,11 +14,10 @@
  * - Deduce: tela de aposta que identifica o jogo pela URL (/dashboard/valorant/bet, etc).
  */
 
-/** Itens do header (ações globais, sempre visíveis no topo) */
+/** Itens do header (ações globais, sempre visíveis no topo). Depósito/Saque ficam no botão azul e no dropdown do perfil. */
 export const HEADER_NAV_ITEMS = [
   { href: '/dashboard', label: 'Home' },
   { href: '/dashboard/shop', label: 'Loja' },
-  { href: '/dashboard/deposit', label: 'Depositar' },
 ] as const
 
 export type HeaderNavItem = (typeof HEADER_NAV_ITEMS)[number]

@@ -192,13 +192,12 @@ export default function HistoryPage() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-950 flex">
+    <div className="flex-1 min-h-0 min-w-0 flex bg-slate-950">
       <Sidebar />
-
-      <div className="flex-1 flex flex-col min-h-screen">
-        <HeaderLogged userName={session.userName} discriminator={session.discriminator} nextLevelXp={session.nextLevelXp} xp={session.xp} level={session.level}/>
-
-        <main className="flex-1 px-6 py-6 overflow-y-auto">
+      <div className="flex-1 flex flex-col min-h-0 min-w-0">
+        <HeaderLogged userName={session.userName} discriminator={session.discriminator} nextLevelXp={session.nextLevelXp} xp={session.xp} level={session.level} />
+        <div className="flex-1 min-h-0 overflow-y-auto flex flex-col">
+        <main className="flex-1 px-4 py-4 sm:px-6 sm:py-6">
           <div className="max-w-6xl mx-auto">
             <div className="mb-6">
               <EmailVerificationBanner
@@ -398,8 +397,8 @@ export default function HistoryPage() {
             )}
           </div>
         </main>
-
         <Footer />
+        </div>
       </div>
     </div>
   )

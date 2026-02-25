@@ -11,7 +11,5 @@ export default async function walletSSR() {
 
   const lolOdds = gamesOdds.filter(games => games.game === 'LeagueOfLegends');
 
-  console.log('Wallet info in SSR:', gamesOdds)  
   return <Bet cs2odds={cs2odds} valorantOdds={valorantOdds} lolOdds={lolOdds} />
 }
-

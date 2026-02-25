@@ -77,13 +77,12 @@ export default function ProfilePage({ walletInfo }: { walletInfo: any }) {
   const [activeTab, setActiveTab] = useState<'overview' | 'stats' | 'achievements' | 'games'>('overview')
 
   return (
-    <div className="min-h-screen bg-slate-950 flex">
+    <div className="flex-1 min-h-0 min-w-0 flex bg-slate-950">
       <Sidebar />
-
-      <div className="flex-1 flex flex-col min-h-screen">
+      <div className="flex-1 flex flex-col min-h-0 min-w-0">
         <HeaderLogged userName={session.userName} discriminator={session.discriminator} nextLevelXp={session.nextLevelXp} xp={session.xp} level={session.level} />
-
-        <main className="flex-1 px-6 py-6 overflow-y-auto">
+        <div className="flex-1 min-h-0 overflow-y-auto flex flex-col">
+        <main className="flex-1 px-4 py-4 sm:px-6 sm:py-6">
           <div className="max-w-6xl mx-auto">
           {/* Email Verification Banner */}
           <div className="mb-6">
@@ -155,10 +154,10 @@ export default function ProfilePage({ walletInfo }: { walletInfo: any }) {
               <span className="text-gray-400">Progresso para Nível {session.level + 1}</span>
               <span className="text-sky-400 font-medium">{session.xp} / {session.nextLevelXp} XP</span>
             </div>
-            <div className="h-3 bg-slate-700 rounded-full overflow-hidden">
-              <div 
-                className="h-full bg-gradient-to-r from-sky-500 to-cyan-500 rounded-full transition-all duration-300"
-                style={{ width: `${Math.min((session.xp / session.nextLevelXp) * 100, 100)}%` }}
+            <div className="h-3 w-full bg-slate-700 rounded-full overflow-hidden" role="progressbar" aria-valuenow={session.xp} aria-valuemin={0} aria-valuemax={session.nextLevelXp}>
+              <div
+                className="h-full min-w-0 max-w-full bg-gradient-to-r from-sky-500 to-cyan-500 rounded-full transition-all duration-300"
+                style={{ width: session.nextLevelXp > 0 ? `${Math.min(100, Math.max(0, (session.xp / session.nextLevelXp) * 100))}%` : '0%' }}
               />
             </div>
           </Card>
@@ -403,8 +402,8 @@ export default function ProfilePage({ walletInfo }: { walletInfo: any }) {
           )}
           </div>
         </main>
-
         <Footer />
+        </div>
       </div>
     </div>
   )

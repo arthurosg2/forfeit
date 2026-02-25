@@ -79,8 +79,8 @@ export default function Sidebar() {
 
   return (
     <>
-      {/* Fixed sidebar (remains visible while the main content scrolls) */}
-      <aside className="fixed left-0 top-0 bottom-0 w-64 h-screen bg-slate-900/95 border-r border-slate-800 flex flex-col z-40">
+      {/* Sidebar: oculto em telas pequenas, visível a partir de md */}
+      <aside className="fixed left-0 top-0 bottom-0 w-64 md:w-72 h-screen bg-slate-900/95 border-r border-slate-800 flex flex-col z-40 hidden md:flex">
         {/* Logo */}
         <div className="p-4 border-b border-slate-800">
           <Link href={basePath} className="flex items-center space-x-3 group">
@@ -93,25 +93,25 @@ export default function Sidebar() {
           </Link>
         </div>
 
-        {/* User Profile Mini */}
-        <div className="p-4 border-b border-slate-800">
+        {/* Clan - Em breve (hover) */}
+        <div className="p-4 border-b border-slate-800 group/clan cursor-default">
           <div className="flex items-center gap-3">
-            <div className="relative">
-              <div className="w-10 h-10 bg-gradient-to-br from-sky-500 to-blue-600 rounded-full flex items-center justify-center text-white font-bold">
-                U
-              </div>
-              <div className="absolute -bottom-1 -right-1 w-4 h-4 bg-green-500 rounded-full border-2 border-slate-900"></div>
+            <div className="w-10 h-10 bg-gradient-to-br from-sky-500 to-blue-600 rounded-full flex items-center justify-center text-white flex-shrink-0">
+              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
+              </svg>
             </div>
             <div className="flex-1 min-w-0">
-              <p className="text-white font-medium text-sm truncate">Player123</p>
-              <p className="text-gray-500 text-xs">Nível 15</p>
+              <p className="text-white font-medium text-sm truncate">Clan</p>
+              <p className="text-gray-500 text-xs truncate group-hover/clan:text-sky-400 transition-colors">
+                Em breve…
+              </p>
             </div>
-            <Link href="/messages" className="relative">
-              <svg className="w-5 h-5 text-gray-400 hover:text-white transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <span className="text-gray-500 group-hover/clan:text-sky-400 transition-colors" title="Em breve">
+              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
               </svg>
-              <span className="absolute -top-1 -right-1 w-2 h-2 bg-red-500 rounded-full"></span>
-            </Link>
+            </span>
           </div>
         </div>
 
@@ -210,8 +210,8 @@ export default function Sidebar() {
         </div>
       </aside>
 
-      {/* Spacer to preserve layout width for pages that render Sidebar inline */}
-      <div className="w-64 flex-shrink-0" aria-hidden="true" />
+      {/* Spacer: oculto em mobile para conteúdo full width */}
+      <div className="hidden md:block w-64 lg:w-72 flex-shrink-0" aria-hidden="true" />
     </>
   )
 }
