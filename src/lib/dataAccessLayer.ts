@@ -313,7 +313,7 @@ export async function getUserWalletAllInfo(userId: number) {
         currency: true,
         transactions: {
           select: {
-            type: true,
+            reason: true,
             amount: true,
           },
         },
@@ -322,10 +322,10 @@ export async function getUserWalletAllInfo(userId: number) {
     if (!wallet) {
       throw new Error('Wallet not found for user ID: ' + userId);
     }
-    const deposits = wallet.transactions.filter(txn => txn.type === 'deposit');
+    const deposits = wallet.transactions.filter(txn => txn.reason === 'deposit');
     const totalDeposits = deposits.reduce((sum, dep) => sum + Number(dep.amount), 0);
 
-    const withdrawals = wallet.transactions.filter(txn => txn.type === 'withdrawal');
+    const withdrawals = wallet.transactions.filter(txn => txn.reason === 'withdrawal');
     const totalWithdrawals = withdrawals.reduce((sum, wd) => sum + Number(wd.amount), 0);
     
     // Retorna novo objeto com balance como number
@@ -335,6 +335,26 @@ export async function getUserWalletAllInfo(userId: number) {
       totalDeposits: totalDeposits,
       totalWithdrawals: totalWithdrawals
     };
+  } catch (error) {
+    throw error;
+  }
+}
+
+export async function getGamesOdds() {
+  try {
+    const ganeOdds = await prisma.gamesOdds.findMany({
+      where: { isActive: true },
+      select: {
+        id: true,
+        game: true,
+        description: true,
+        odd: true,
+        type: true,
+        difficulty: true,
+      },
+    });
+
+    return ganeOdds;
   } catch (error) {
     throw error;
   }

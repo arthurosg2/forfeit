@@ -57,18 +57,45 @@ VALUES (1, 'Nível 1', 0),
     (50, 'Nível 50', 272137);
 
 -- Ensure descriptive columns exist to document thresholds and notes
-INSERT INTO OddEvent (type, odds, description, params_json) VALUES
-  ('win', 1.85, 'Vitória da equipe na partida', NULL),
-  ('kills', 2.10, 'Total de eliminações do jogador (ex: >= X em partida)', '{"min": 10}'),
-  ('deaths', 2.30, 'Total de mortes do jogador (ex: <= X em partida)', '{"max": 5}'),
-  ('kd_ratio', 3.00, 'K/D (kill/death) do jogador acima de um valor específico', '{"min": 1.5}'),
-  ('rounds', 1.95, 'Total de rounds vencidos pela equipe (meta a definir)', NULL),
-  ('mvp', 3.20, 'Jogador recebe o maior número de MVPs na partida', NULL),
-  ('ace', 7.50, 'Jogador elimina todos os adversários em um único round (ACE)', NULL),
-  ('headshot', 2.20, 'Total de eliminações com headshot do jogador (meta a definir)', '{"min": 5}'),
-  ('eco_win', 5.50, 'Equipe vence um round sem comprar armas principais (eco) — cuidado: pode incentivar comportamento anti-competitivo', NULL),
-  ('pistol_round', 1.90, 'Equipe vence o round de pistola (primeiro round de cada metade)', NULL),
-  ('team_wipe', 3.80, 'Equipe elimina todos os jogadores adversários em um round', NULL),
-  ('most_kills', 2.80, 'Jogador com mais eliminações na partida', NULL),
-  ('least_deaths', 3.10, 'Jogador com menos mortes na partida', NULL),
-  ('multi_kill_round', 4.50, 'Jogador faz 3 ou mais eliminações em um único round', '{"min": 3}');
+INSERT INTO GamesOdds
+(game, type, typeIdentifier, odd, description, params_json, difficulty, isActive)
+VALUES
+-- CounterStrike2
+('CounterStrike2', 'Vitória', 'match_win', 1.85, 'Vitória da equipe na partida', NULL, 'Facil', 1),
+('CounterStrike2', 'Eliminações 10', 'kills_over', 2.10, 'Total de eliminações do jogador (>= 10 em partida)', '{"min": 10}', 'Medio', 1),
+('CounterStrike2', 'Mortes 5-', 'deaths_under', 2.30, 'Total de mortes do jogador (<= 5 em partida)', '{"max": 5}', 'Medio', 1),
+('CounterStrike2', 'K/D 1.5+', 'kd_over', 3.00, 'K/D do jogador acima de 1.5', '{"min": 1.5}', 'Dificil', 1),
+('CounterStrike2', 'Rounds', 'rounds', 1.95, 'Total de rounds vencidos pela equipe', NULL, 'Facil', 1),
+('CounterStrike2', 'MVP', 'mvp', 3.20, 'Jogador recebe o maior número de MVPs na partida', NULL, 'Dificil', 1),
+('CounterStrike2', 'ACE', 'ace', 7.50, 'Jogador elimina todos os adversários em um único round (ACE)', NULL, 'Impossivel', 1),
+('CounterStrike2', 'Headshot 5+', 'headshot', 2.20, 'Total de eliminações com headshot do jogador (>= 5)', '{"min": 5}', 'Medio', 1),
+('CounterStrike2', 'Eco Win', 'eco_win', 5.50, 'Equipe vence um round sem comprar armas principais (eco)', NULL, 'Dificil', 1),
+('CounterStrike2', 'Pistola', 'pistol_round', 1.90, 'Equipe vence o round de pistola', NULL, 'Facil', 1),
+('CounterStrike2', 'Team Wipe', 'team_wipe', 3.80, 'Equipe elimina todos os jogadores adversários em um round', NULL, 'Dificil', 1),
+('CounterStrike2', 'Mais Kills', 'most_kills', 2.80, 'Jogador com mais eliminações na partida', NULL, 'Medio', 1),
+('CounterStrike2', 'Menos Mortes', 'least_deaths', 3.10, 'Jogador com menos mortes na partida', NULL, 'Medio', 1),
+('CounterStrike2', 'Multi Kill', 'multi_kill_round', 4.50, 'Jogador faz 3 ou mais eliminações em um único round', '{"min": 3}', 'Dificil', 1),
+
+-- LeagueOfLegends
+('LeagueOfLegends', 'Vitória', 'match_win', 1.80, 'Vitória da equipe na partida', NULL, 'Facil', 1),
+('LeagueOfLegends', 'First Blood', 'first_blood', 2.20, 'Equipe consegue o First Blood', NULL, 'Medio', 1),
+('LeagueOfLegends', 'Primeira Torre', 'first_tower', 2.00, 'Equipe destrói a primeira torre', NULL, 'Medio', 1),
+('LeagueOfLegends', 'Barão', 'baron_kill', 2.50, 'Equipe abate o Barão Nashor primeiro', NULL, 'Dificil', 1),
+('LeagueOfLegends', 'Dragão', 'dragon_kill', 1.90, 'Equipe abate o primeiro dragão', NULL, 'Facil', 1),
+('LeagueOfLegends', 'Abates 8+', 'player_kills_over', 2.40, 'Jogador faz mais de 8 abates', '{"min": 8}', 'Medio', 1),
+('LeagueOfLegends', 'Mortes 3-', 'player_deaths_under', 2.60, 'Jogador morre menos de 3 vezes', '{"max": 3}', 'Dificil', 1),
+('LeagueOfLegends', 'Pentakill', 'pentakill', 10.00, 'Jogador faz um Pentakill', NULL, 'Impossivel', 1),
+('LeagueOfLegends', 'Assistências 10+', 'assist_over', 2.10, 'Jogador faz mais de 10 assistências', '{"min": 10}', 'Medio', 1),
+('LeagueOfLegends', 'Torres 7+', 'turret_destroyed', 2.30, 'Equipe destrói mais de 7 torres', '{"min": 7}', 'Dificil', 1),
+
+-- Valorant
+('Valorant', 'Vitória', 'match_win', 1.85, 'Vitória da equipe na partida', NULL, 'Facil', 1),
+('Valorant', 'First Blood', 'first_blood', 2.15, 'Jogador faz o primeiro abate da partida', NULL, 'Medio', 1),
+('Valorant', 'Spike', 'spike_plant', 2.00, 'Equipe planta o spike primeiro', NULL, 'Facil', 1),
+('Valorant', 'Eliminações 20', 'kills_over', 2.30, 'Jogador faz mais de 20 eliminações', '{"min": 20}', 'Medio', 1),
+('Valorant', 'Mortes 8-', 'deaths_under', 2.50, 'Jogador morre menos de 8 vezes', '{"max": 8}', 'Dificil', 1),
+('Valorant', 'Clutch', 'clutch', 4.00, 'Jogador vence um round em situação de clutch (1vX)', NULL, 'Dificil', 1),
+('Valorant', 'ACE', 'ace', 8.00, 'Jogador elimina todos os adversários em um único round (ACE)', NULL, 'Impossivel', 1),
+('Valorant', 'Headshot 10+', 'headshot', 2.40, 'Jogador faz mais de 10 eliminações com headshot', '{"min": 10}', 'Medio', 1),
+('Valorant', 'Pistola', 'pistol_round', 1.95, 'Equipe vence o round de pistola', NULL, 'Facil', 1),
+('Valorant', 'Multi Kill', 'multi_kill_round', 4.70, 'Jogador faz 3 ou mais eliminações em um único round', '{"min": 3}', 'Dificil', 1);

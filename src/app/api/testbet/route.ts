@@ -81,7 +81,7 @@ export async function POST(req: NextRequest) {
                 await tx.walletTransactions.create({
                     data: {
                         walletId: wallet.id,
-                        type: "bet_placed",
+                        reason: "bet_placed",
                         amount: -amount,
                         balanceBefore: wallet.balance,
                         balanceAfter: wallet.balance.sub(amount),
@@ -90,6 +90,24 @@ export async function POST(req: NextRequest) {
                         description: `Bet placed on event ${betEvent.id}`,
                     },
                 });
+
+                const userXp = await tx.users.update({
+                    where: { id: userId },
+                    data: { experience: { increment: 150 } },
+                    select: { experience: true, currentLevel: true }
+                });
+
+                const level = await tx.level.findFirst({
+                    where: { xpRequired: { lte: userXp.experience } },
+                    orderBy: { xpRequired: 'desc' }
+                });
+
+                if (level && level.level > userXp.currentLevel) {
+                    await tx.users.update({
+                        where: { id: userId },
+                        data: { currentLevel: level.level }
+                    });
+                }
 
                 return true;
             } catch (error) {

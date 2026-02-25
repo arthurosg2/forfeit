@@ -52,15 +52,10 @@ export async function POST(request: NextRequest) {
   });
 
   
-  const bet = await prisma.betsCS2.findFirst({
+  const bet = await prisma.decuces.findFirst({
     where: {
-      steamConn: {
-        userId: tokenData.oAuthExe.userId!,
-      },
-      status: "waiting",
-    },
-    include: {
-      steamConn: true, // para garantir o join
+      userId: tokenData.oAuthExe.userId!,
+      status: "waiting"
     },
   });
   
@@ -94,7 +89,7 @@ export async function POST(request: NextRequest) {
   console.log("Match details received from internal API:", matchDetails);
   
   const wallet = await prisma.usersWallet.findUnique({
-    where: { userId: bet.steamConn.userId, is_locked: false },
+    where: { userId: bet.userId, is_locked: false },
   });
 
   if (!wallet) {
@@ -130,11 +125,11 @@ export async function POST(request: NextRequest) {
   })
 
   let betWon = false;
-    const oddEvent = await prisma.oddEvent.findUnique({
-    where: { id: bet.oddEventId },
+    const gameOdd = await prisma.gamesOdds.findUnique({
+    where: { id: bet.gamesOddsId },
   });
 
-  switch (oddEvent!.type) {
+  switch (gameOdd!.type) {
     case "match_win":
       betWon = matchResult.result === "win";
       break;
@@ -150,7 +145,7 @@ export async function POST(request: NextRequest) {
 
   await prisma.$transaction(async (tx) => {
     // Atualizar status da aposta
-    await tx.betsCS2.update({
+    await tx.decuces.update({
       where: { id: bet.id, version: bet.version },
       data: {
         status: betWon ? "won" : "lost",
@@ -165,7 +160,7 @@ export async function POST(request: NextRequest) {
         where: { userId: tokenData.oAuthExe.userId!, version: wallet!.version, is_locked: false },
         data: { balance: { increment: bet.payout } },
       });
-      await tx.betsCS2.update({
+      await tx.decuces.update({
         where: { id: bet.id, version: bet.version, payoutStatus: "pending", status: "won" },
         data: {
           payoutAt: new Date(),
@@ -176,7 +171,7 @@ export async function POST(request: NextRequest) {
         },
       });
     } else {
-      await tx.betsCS2.update({
+      await tx.decuces.update({
         where: { id: bet.id, version: bet.version, payoutStatus: "pending", status: "lost" },
         data: {
           resolvedAt: new Date(),
