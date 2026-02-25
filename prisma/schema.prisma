@@ -15,6 +15,8 @@ model Users {
   userName           String                    @db.VarChar(45)
   discriminator      String                    @db.Char(5)
   fullName           String                    @db.VarChar(100)
+  xpTotal      Int      @default(0)    // XP acumulada
+  currentLevel Int      @default(1)    // Nível atual
   bio                String?                    @db.VarChar(255)
   age                Int
   cpf                String                    @unique(map: "cpf_UNIQUE") @db.VarChar(20)
@@ -68,6 +70,34 @@ model UsersWallet {
   transactions WalletTransactions[]
 }
 
+model Level {
+  id          Int    @id @default(autoincrement())
+  level       Int    @unique
+  xpRequired  Int
+}
+
+model LevelLog {
+  id         Int      @id @default(autoincrement())
+  userId     Int
+  xpAmount   Int      LevelReason
+  reason     String   @db.VarChar(100) // Ex: "missão", "aposta", "bônus", etc
+  entityId
+  entityType  String?  @db.VarChar(100) // ID de referência opcional (ex: id da missão, aposta, etc)
+  createdAt  DateTime @default(now())
+
+  user       Users    @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+enum LevelReason{
+  deposit
+  withdrawal
+  bet_placed
+  bet_debit
+  bet_win
+  bonus
+  adjustment
+}
+
 model WalletDeposit {
   id                    Int        @id @default(autoincrement())
   walletId              Int
@@ -114,7 +144,7 @@ enum WithdrawalStatus {
 model WalletTransactions {
   id            Int          @id @default(autoincrement())
   walletId      Int          
-  type          TransactionType
+  reason          TransactionReason
   amount        Decimal         @db.Decimal(18, 2)
   balanceBefore Decimal         @db.Decimal(18, 2)
   balanceAfter  Decimal         @db.Decimal(18, 2)
@@ -127,7 +157,7 @@ model WalletTransactions {
   wallet UsersWallet @relation(fields: [walletId], references: [id], onDelete: Cascade)
 }
 
-enum TransactionType {
+enum TransactionReason {
   deposit
   withdrawal
   bet_placed
@@ -234,10 +264,12 @@ enum BetPayoutStatus {
 }
 
 model OddEvent {
-  id        Int   @id @default(autoincrement())
-  type      OddType // tipo do evento (win, kills, etc)
-  odds      Decimal  @db.Decimal(6, 2)
-  createdAt DateTime @default(now())
+  id          Int      @id @default(autoincrement())
+  type        OddType  // tipo do evento (win, kills, etc)
+  odds        Decimal  @db.Decimal(6, 2)
+  description String?  // descrição do evento/odd
+  params_json Json?    // parâmetros extras (ex: thresholds, limites)
+  createdAt   DateTime @default(now())
 
   bets BetsCS2[]
 }
