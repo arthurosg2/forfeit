@@ -94,15 +94,6 @@ export default function Header() {
                 </Link>
               )
             ))}
-            
-            {/* Demo Link */}
-            <Link 
-              href="/demo" 
-              className="px-4 py-2 text-cyan-400 hover:text-cyan-300 rounded-lg hover:bg-cyan-500/10 transition-colors flex items-center gap-1"
-            >
-              <span className="text-sm">✨</span>
-              Demo
-            </Link>
           </nav>
 
           {/* Desktop Actions */}
@@ -161,17 +152,6 @@ export default function Header() {
                   </Link>
                 )
               ))}
-              
-              {/* Demo Link Mobile */}
-              <Link 
-                href="/demo" 
-                className="px-4 py-2 text-cyan-400 hover:text-cyan-300 rounded-lg hover:bg-cyan-500/10 transition-colors flex items-center gap-2"
-                onClick={() => setIsMenuOpen(false)}
-              >
-                <span>✨</span>
-                Ver Demo (Área Logada)
-              </Link>
-
               <div className="pt-4 border-t border-gray-800/50 space-y-2">
                 <Link href="/auth/signin" onClick={() => setIsMenuOpen(false)}>
                   <Button variant="ghost" size="sm" className="w-full">Entrar</Button>

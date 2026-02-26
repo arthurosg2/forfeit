@@ -53,11 +53,11 @@ export default function HeaderLogged({ userName, discriminator, nextLevelXp, xp,
   const isActive = (item: HeaderNavItem) => {
     if (item.href === '/dashboard') {
       const isGameSubPage = pathname && pathname.split('/').length >= 4 && ['missions', 'stats', 'bet'].includes(pathname.split('/')[3])
-      const isShop = pathname === '/dashboard/shop' || pathname === '/demo/shop'
-      return (pathname === '/dashboard' || pathname === '/demo' || (pathname?.startsWith('/dashboard/') || pathname?.startsWith('/demo/'))) && !isGameSubPage && !isShop
+      const isShop = pathname === '/dashboard/shop'
+      return (pathname === '/dashboard' || pathname?.startsWith('/dashboard/')) && !isGameSubPage && !isShop
     }
     if (item.href === '/dashboard/shop') {
-      return pathname === '/dashboard/shop' || pathname === '/demo/shop'
+      return pathname === '/dashboard/shop'
     }
     return false
   }
@@ -83,7 +83,7 @@ export default function HeaderLogged({ userName, discriminator, nextLevelXp, xp,
     }
   }
 
-  const basePath = pathname?.startsWith('/demo') ? '/demo' : '/dashboard'
+  const basePath = '/dashboard'
   const mobileGames = [
     { id: 'valorant', name: 'VALORANT' },
     { id: 'lol', name: 'League of Legends' },
@@ -116,39 +116,32 @@ export default function HeaderLogged({ userName, discriminator, nextLevelXp, xp,
 
           {/* Right Side - Wallet & User */}
           <div className="flex items-center space-x-2 sm:space-x-3">
-            {/* Carteira + Saldo (coins = dinheiro total) */}
+            {/* Carteira + Saldo — pill arredondado com risco entre ícone e valor */}
             <Link
-              href={pathname?.startsWith('/demo') ? '/demo/wallet' : '/dashboard/wallet'}
-              className="hidden sm:flex items-center gap-2 px-3 py-2 rounded-lg bg-slate-800/50 border border-slate-700/50 hover:border-sky-500/30 hover:bg-slate-800/70 transition-colors"
+              href="/dashboard/wallet"
+              className="hidden sm:flex items-center rounded-full bg-[#242a38] border border-slate-600/50 hover:border-slate-500/60 hover:bg-slate-800/60 transition-colors overflow-hidden"
             >
-              {/* Ícone carteira estilo G-Loot - bifold minimal */}
-              <span className="flex-shrink-0 text-slate-400" aria-hidden>
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" className="w-6 h-6">
-                  <path d="M19 7V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"/>
-                  <path d="M19 7h2a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1h-2" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"/>
-                  <path d="M2 9h18" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"/>
+              <span className="flex items-center justify-center pl-4 pr-3 py-2.5 text-slate-300 hover:text-white" aria-hidden>
+                {/* Carteira — desenho suave, estilo “bolsinha” */}
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="flex-shrink-0">
+                  <path d="M20 12V8a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" />
+                  <path d="M20 12h-3a2 2 0 1 0 0 4h3" />
+                  <circle cx="17.5" cy="14" r="1" fill="currentColor" stroke="none" />
                 </svg>
               </span>
-              <span className="flex items-center gap-1.5">
-                <span className="w-5 h-5 rounded-full bg-gradient-to-br from-amber-400 to-yellow-600 flex items-center justify-center flex-shrink-0 shadow-sm ring-1 ring-amber-600/20">
-                  <svg width="10" height="10" viewBox="0 0 24 24" fill="none" className="text-amber-900/80">
-                    <circle cx="12" cy="12" r="8" fill="currentColor" />
-                    <circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" strokeWidth="1.5" opacity="0.6" />
-                  </svg>
-                </span>
-                <span className="text-sm font-semibold text-white tabular-nums">R$ {mockUser.coins.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</span>
-              </span>
+              <span className="h-6 w-px bg-slate-600/80 flex-shrink-0" aria-hidden />
+              <span className="pr-4 pl-3 py-2.5 text-sm font-semibold text-white tabular-nums">R$ {mockUser.coins.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</span>
             </Link>
 
-            {/* Depositar e Sacar */}
-            <div className="hidden sm:flex items-center gap-2">
-              <Link href={pathname?.startsWith('/demo') ? '/demo/deposit' : '/dashboard/deposit'}>
-                <Button size="sm" className="bg-gradient-to-r from-green-500 to-emerald-600 hover:from-green-400 hover:to-emerald-500">
+            {/* Depositar e Sacar — mesma largura e altura */}
+            <div className="hidden sm:flex items-stretch gap-2">
+              <Link href="/dashboard/deposit" className="min-w-[7.25rem] flex">
+                <Button size="sm" className="w-full justify-center h-9 box-border bg-gradient-to-r from-green-500 to-emerald-600 hover:from-green-400 hover:to-emerald-500">
                   + Depositar
                 </Button>
               </Link>
-              <Link href={pathname?.startsWith('/demo') ? '/demo/withdraw' : '/dashboard/withdraw'}>
-                <Button size="sm" variant="outline" className="border-amber-500/50 text-amber-400 hover:bg-amber-500/10 hover:border-amber-400/70">
+              <Link href="/dashboard/withdraw" className="min-w-[7.25rem] flex">
+                <Button size="sm" variant="outline" className="w-full justify-center h-9 box-border border-amber-500/50 text-amber-400 hover:bg-amber-500/10 hover:border-amber-400/70">
                   Sacar
                 </Button>
               </Link>
@@ -266,37 +259,37 @@ export default function HeaderLogged({ userName, discriminator, nextLevelXp, xp,
                   </div>
 
                   <nav className="p-2">
-                    <Link href={pathname?.startsWith('/demo') ? '/demo/profile' : '/dashboard/profile'} className="flex items-center gap-3 px-3 py-2 text-gray-300 hover:text-white hover:bg-slate-700/50 rounded-lg transition-colors">
+                    <Link href="/dashboard/profile" className="flex items-center gap-3 px-3 py-2 text-gray-300 hover:text-white hover:bg-slate-700/50 rounded-lg transition-colors">
                       <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
                       </svg>
                       Perfil
                     </Link>
-                    <Link href={pathname?.startsWith('/demo') ? '/demo/wallet' : '/dashboard/wallet'} className="flex items-center gap-3 px-3 py-2 text-gray-300 hover:text-white hover:bg-slate-700/50 rounded-lg transition-colors">
+                    <Link href="/dashboard/wallet" className="flex items-center gap-3 px-3 py-2 text-gray-300 hover:text-white hover:bg-slate-700/50 rounded-lg transition-colors">
                       <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" />
                       </svg>
                       Carteira
                     </Link>
-                    <Link href={pathname?.startsWith('/demo') ? '/demo/deposit' : '/dashboard/deposit'} className="flex items-center gap-3 px-3 py-2 text-gray-300 hover:text-white hover:bg-slate-700/50 rounded-lg transition-colors">
+                    <Link href="/dashboard/deposit" className="flex items-center gap-3 px-3 py-2 text-gray-300 hover:text-white hover:bg-slate-700/50 rounded-lg transition-colors">
                       <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
                       </svg>
                       Depositar
                     </Link>
-                    <Link href={pathname?.startsWith('/demo') ? '/demo/withdraw' : '/dashboard/withdraw'} className="flex items-center gap-3 px-3 py-2 text-gray-300 hover:text-white hover:bg-slate-700/50 rounded-lg transition-colors">
+                    <Link href="/dashboard/withdraw" className="flex items-center gap-3 px-3 py-2 text-gray-300 hover:text-white hover:bg-slate-700/50 rounded-lg transition-colors">
                       <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v2M7 15h10M7 15l4 4m0 0l4-4m-4 4V9" />
                       </svg>
                       Sacar
                     </Link>
-                    <Link href={pathname?.startsWith('/demo') ? '/demo/history' : '/dashboard/history'} className="flex items-center gap-3 px-3 py-2 text-gray-300 hover:text-white hover:bg-slate-700/50 rounded-lg transition-colors">
+                    <Link href="/dashboard/history" className="flex items-center gap-3 px-3 py-2 text-gray-300 hover:text-white hover:bg-slate-700/50 rounded-lg transition-colors">
                       <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
                       </svg>
                       Histórico
                     </Link>
-                    <Link href={pathname?.startsWith('/demo') ? '/demo/settings' : '/dashboard/settings'} className="flex items-center gap-3 px-3 py-2 text-gray-300 hover:text-white hover:bg-slate-700/50 rounded-lg transition-colors">
+                    <Link href="/dashboard/settings" className="flex items-center gap-3 px-3 py-2 text-gray-300 hover:text-white hover:bg-slate-700/50 rounded-lg transition-colors">
                       <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />

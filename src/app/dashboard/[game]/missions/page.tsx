@@ -85,8 +85,8 @@ export default function GameMissionsPage() {
       <div className="flex-1 flex flex-col min-h-0 min-w-0">
         <HeaderLogged userName={session.userName} discriminator={session.discriminator} nextLevelXp={session.nextLevelXp} xp={session.xp} level={session.level} />
         <div className="flex-1 min-h-0 overflow-y-auto flex flex-col">
-        <main className="flex-1 px-4 py-4 sm:px-6 sm:py-6">
-          <div className="max-w-6xl mx-auto">
+        <main className="flex-1 py-4 sm:py-6 min-w-0">
+          <div className="container-responsive">
           <div className="mb-6">
             <EmailVerificationBanner
               email={session.email}
@@ -95,24 +95,23 @@ export default function GameMissionsPage() {
             />
           </div>
           {/* Header */}
-          <div className="flex items-center justify-between mb-8">
-            <div className="flex items-center gap-4">
-              <div className="relative w-16 h-16 rounded-xl overflow-hidden">
-                <Image src={game.image} alt={game.name} fill className="object-cover" sizes="64px" quality={80} />
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between mb-6 sm:mb-8">
+            <div className="flex items-center gap-3 sm:gap-4 min-w-0">
+              <div className="relative w-12 h-12 sm:w-16 sm:h-16 rounded-xl overflow-hidden flex-shrink-0">
+                <Image src={game.image} alt={game.name} fill className="object-cover" sizes="(max-width: 640px) 48px, 64px" quality={80} />
               </div>
-              <div>
-                <h1 className="text-2xl font-bold text-white">Missões - {game.name}</h1>
-                <p className="text-gray-400">Complete missões e ganhe recompensas</p>
+              <div className="min-w-0">
+                <h1 className="text-xl sm:text-2xl font-bold text-white truncate">Missões - {game.name}</h1>
+                <p className="text-gray-400 text-sm">Complete missões e ganhe recompensas</p>
               </div>
             </div>
-            
-            <div className="text-right">
+            <div className="text-left sm:text-right flex-shrink-0">
               <p className="text-gray-400 text-sm">Novas missões em</p>
-              <p className="text-xl font-bold text-sky-400">4h 23m 12s</p>
+              <p className="text-lg sm:text-xl font-bold text-sky-400">4h 23m 12s</p>
             </div>
           </div>
 
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-6">
             {/* Main Content - Missions */}
             <div className="lg:col-span-2 space-y-6">
               {/* Daily Missions */}
@@ -137,29 +136,29 @@ export default function GameMissionsPage() {
                             : 'bg-slate-800/50 border-slate-700 hover:border-slate-600'
                         }`}
                       >
-                        <div className="flex items-start justify-between gap-4">
-                          <div className="flex-1">
-                            <div className="flex items-center gap-2 mb-1">
+                        <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3 sm:gap-4">
+                          <div className="flex-1 min-w-0">
+                            <div className="flex flex-wrap items-center gap-2 mb-1">
                               <span className={`text-sm font-medium ${isCompleted ? 'text-green-400' : 'text-white'}`}>
                                 {isCompleted ? '✓ ' : ''}{mission.title}
                               </span>
-                              <span className={`text-xs px-2 py-0.5 rounded-full ${getDifficultyColor(mission.difficulty)}`}>
+                              <span className={`text-xs px-2 py-0.5 rounded-full flex-shrink-0 ${getDifficultyColor(mission.difficulty)}`}>
                                 {getDifficultyLabel(mission.difficulty)}
                               </span>
                             </div>
-                            <div className="flex items-center gap-4 mt-2">
-                              <div className="flex-1 h-2 bg-slate-700 rounded-full overflow-hidden">
+                            <div className="flex items-center gap-2 sm:gap-4 mt-2">
+                              <div className="flex-1 min-w-0 h-2 bg-slate-700 rounded-full overflow-hidden">
                                 <div 
                                   className={`h-full rounded-full transition-all ${isCompleted ? 'bg-green-500' : 'bg-sky-500'}`}
                                   style={{ width: `${Math.min((mission.progress / mission.total) * 100, 100)}%` }}
                                 />
                               </div>
-                              <span className="text-gray-400 text-sm whitespace-nowrap">
+                              <span className="text-gray-400 text-sm whitespace-nowrap flex-shrink-0">
                                 {mission.progress}/{mission.total}
                               </span>
                             </div>
                           </div>
-                          <div className="text-right">
+                          <div className="text-left sm:text-right flex-shrink-0">
                             <div className="flex items-center gap-1 text-sky-400 text-sm font-medium">
                               <span>+{mission.xp} XP</span>
                             </div>
@@ -197,24 +196,24 @@ export default function GameMissionsPage() {
                             : 'bg-gradient-to-r from-slate-800/50 to-slate-800/30 border-slate-700'
                         }`}
                       >
-                        <div className="flex items-start justify-between gap-4">
-                          <div className="flex-1">
-                            <div className="flex items-center gap-2 mb-1">
-                              <span className={`font-medium ${isCompleted ? 'text-green-400' : 'text-white'}`}>
+                        <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3 sm:gap-4">
+                          <div className="flex-1 min-w-0">
+                            <div className="flex flex-wrap items-center gap-2 mb-1">
+                              <span className={`font-medium text-sm ${isCompleted ? 'text-green-400' : 'text-white'}`}>
                                 {isCompleted ? '✓ ' : ''}{mission.title}
                               </span>
-                              <span className={`text-xs px-2 py-0.5 rounded-full ${getDifficultyColor(mission.difficulty)}`}>
+                              <span className={`text-xs px-2 py-0.5 rounded-full flex-shrink-0 ${getDifficultyColor(mission.difficulty)}`}>
                                 {getDifficultyLabel(mission.difficulty)}
                               </span>
                             </div>
-                            <div className="flex items-center gap-4 mt-2">
-                              <div className="flex-1 h-3 bg-slate-700 rounded-full overflow-hidden">
+                            <div className="flex items-center gap-2 sm:gap-4 mt-2">
+                              <div className="flex-1 min-w-0 h-3 bg-slate-700 rounded-full overflow-hidden">
                                 <div 
                                   className={`h-full rounded-full transition-all ${isCompleted ? 'bg-green-500' : 'bg-gradient-to-r from-sky-500 to-cyan-500'}`}
                                   style={{ width: `${percentage}%` }}
                                 />
                               </div>
-                              <span className="text-gray-400 text-sm whitespace-nowrap">
+                              <span className="text-gray-400 text-sm whitespace-nowrap flex-shrink-0">
                                 {typeof mission.progress === 'number' && typeof mission.total === 'number' 
                                   ? `${mission.progress}/${mission.total}`
                                   : `${mission.progress}/${mission.total}`
@@ -222,7 +221,7 @@ export default function GameMissionsPage() {
                               </span>
                             </div>
                           </div>
-                          <div className="text-right">
+                          <div className="text-left sm:text-right flex-shrink-0">
                             <div className="flex items-center gap-1 text-sky-400 font-medium">
                               <span>+{mission.xp} XP</span>
                             </div>

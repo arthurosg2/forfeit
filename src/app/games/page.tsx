@@ -125,7 +125,7 @@ export default function GamesPage() {
 
       <main className="flex-1 container mx-auto px-6 py-12">
         {/* Games Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 max-w-6xl mx-auto mb-20">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 container-responsive mb-20">
           {games.map((game, index) => (
             <Link key={index} href={game.href}>
               <Card hover className="h-full overflow-hidden group">

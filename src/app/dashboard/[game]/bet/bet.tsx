@@ -77,14 +77,15 @@ export default function DashboardBetPage({ cs2odds, valorantOdds, lolOdds, isCon
   }
 
   return (
-    <div className="min-h-screen bg-slate-950 flex">
+    <div className="flex-1 min-h-0 min-w-0 flex bg-slate-950">
       <Sidebar />
 
-      <div className="flex-1 flex flex-col min-h-screen">
-        <HeaderLogged userName={session.userName} discriminator={session.discriminator} nextLevelXp={session.nextLevelXp} xp={session.xp} level={session.level}/>
+      <div className="flex-1 flex flex-col min-h-0 min-w-0">
+        <HeaderLogged userName={session.userName} discriminator={session.discriminator} nextLevelXp={session.nextLevelXp} xp={session.xp} level={session.level} />
 
-        <main className="flex-1 px-6 py-6 overflow-y-auto">
-          <div className="max-w-6xl mx-auto">
+        <div className="flex-1 min-h-0 overflow-y-auto flex flex-col">
+          <main className="flex-1 px-6 py-6 min-w-0">
+          <div className="container-responsive">
             <div className="mb-6">
               <EmailVerificationBanner
                 email={session.email}
@@ -229,9 +230,9 @@ export default function DashboardBetPage({ cs2odds, valorantOdds, lolOdds, isCon
               </ul>
             </Card>
           </div>
-        </main>
-
-        <Footer />
+          </main>
+          <div className="flex-shrink-0"><Footer /></div>
+        </div>
       </div>
     </div>
   )
