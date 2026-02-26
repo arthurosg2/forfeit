@@ -6,6 +6,7 @@ import { usePathname } from 'next/navigation'
 import Button from './ui/Button'
 import Badge from './ui/Badge'
 import { HEADER_NAV_ITEMS, getNavHref, SIDEBAR_GAME_SUB_ITEMS, type HeaderNavItem } from '@/lib/navigationConfig'
+import OverlayButton from './OverlayButton'
 
 interface UserData {
   name: string

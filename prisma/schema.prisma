@@ -184,7 +184,7 @@ enum TransactionReason {
   withdrawal
   bet_placed
   bet_debit
-  bet_win
+  bet_won
   bonus
   adjustment
 }

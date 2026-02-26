@@ -18,11 +18,6 @@ import placeDeduce from './action/deduce'
 
 const Footer = dynamic(() => import('@/components/Footer'), { ssr: true })
 
-const games = [
-  { id: 'valorant', name: 'VALORANT', image: '/images/valorant/thumbbig-1370812.webp', connected: true, username: 'Player123#BR1', rank: 'Diamond 2' },
-  { id: 'lol', name: 'League of Legends', image: '/images/lol/jinx-lol-arcane-765@5@l-thumb.jpg', connected: true, username: 'Player123#BR1', rank: 'Platinum 1' },
-  { id: 'cs2', name: 'Counter-Strike 2', image: '/images/cs2/thumbbig-1183755.webp', connected: true, username: null, rank: null },
-]
 
 const betAmounts = [
   { value: 5, label: 'R$ 5,00', multiplier: 1.8 },
@@ -37,7 +32,12 @@ const betAmounts = [
 
 const VALID_GAMES = ['valorant', 'lol', 'cs2'] as const
 
-export default function DashboardBetPage({ cs2odds, valorantOdds, lolOdds }: { cs2odds: any; valorantOdds: any; lolOdds: any }) {
+export default function DashboardBetPage({ cs2odds, valorantOdds, lolOdds, isConnectSteam }: { cs2odds: any; valorantOdds: any; lolOdds: any; isConnectSteam: any }) {
+  const games = [
+    { id: 'valorant', name: 'VALORANT', image: '/images/valorant/thumbbig-1370812.webp', connected: true, username: 'Player123#BR1', rank: 'Diamond 2' },
+    { id: 'lol', name: 'League of Legends', image: '/images/lol/jinx-lol-arcane-765@5@l-thumb.jpg', connected: false, username: 'Player123#BR1', rank: 'Platinum 1' },
+    { id: 'cs2', name: 'Counter-Strike 2', image: '/images/cs2/thumbbig-1183755.webp', connected: isConnectSteam, username: null, rank: null },
+  ]
   const session = useSession()
   const params = useParams()
   const router = useRouter()

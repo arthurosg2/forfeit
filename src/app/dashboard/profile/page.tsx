@@ -3,6 +3,7 @@ import { decrypt } from '@/lib/session'
 import { cookies } from 'next/headers'
 import ProfilePage from './profile'
 import { redirect } from 'next/navigation';
+import { getSteamConnect } from '@/lib/dataAccessLayer';
 
 export default async function profileSSR() {
   const cookieStore = await cookies();
@@ -13,8 +14,9 @@ export default async function profileSSR() {
   const sessionData = await decrypt(sessionCookie)
   if (!sessionData) return redirect('/auth/signin')
 
-  // Chamada direta ao DB, sem fetch
   const walletInfo = await getUserWalletAllInfo(sessionData.userId)
 
-  return <ProfilePage walletInfo={walletInfo} />
+  const isConnectSteam = await getSteamConnect(sessionData.userId)? true : false;
+
+  return <ProfilePage walletInfo={walletInfo} isConnectSteam={isConnectSteam} />
 }

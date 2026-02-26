@@ -17,7 +17,7 @@ export async function POST(request: NextRequest) {
   }
 
   const tokenData = await prisma.oAuthExeAccessToken.findUnique({
-    where: { token: accessToken ?? undefined },
+    where: { token: accessToken! },
     include: {
       oAuthExe: true, // inclui o OAuthExe relacionado
     },
@@ -157,17 +157,49 @@ export async function POST(request: NextRequest) {
 
     // Se a aposta foi ganha, creditar o payout na carteira do usuário
     if (betWon) {
+      await tx.walletTransactions.create({
+        data: {
+          walletId: wallet.id,
+          reason: "bet_won",
+          amount: bet.payout,
+          balanceBefore: wallet.balance,
+          balanceAfter: wallet.balance.add(bet.payout),
+          entityId: bet.id,
+          entityType: "Deduce",
+          description: `Bet won on event ${bet.gamesOddsId}`,
+        },
+      });
+
       await tx.usersWallet.update({
         where: { userId: tokenData.oAuthExe.userId!, version: wallet.version, is_locked: false },
         data: { balance: { increment: bet.payout }, version: { increment: 1 } },
       });
+      const userXp = await tx.users.update({
+          where: { id: tokenData.oAuthExe.userId! },
+          data: { xp: { increment: bet.odd.toNumber() * 350 } },
+          select: { xp: true, level: true }
+      });
+
+      const level = await tx.levels.findFirst({
+          where: { xpRequired: { lte: userXp.xp } },
+          orderBy: { xpRequired: 'desc' }
+      });
+
+      if (level && level.id > userXp.level) {
+          await tx.users.update({
+              where: { id: tokenData.oAuthExe.userId! },
+              data: { level: level.id }
+          });
+      }
+
     } else {
       await tx.decuces.update({
-        where: { id: bet.id, version: bet.version, payoutStatus: "pending", status: "lost" },
+        where: { id: bet.id, version: bet.version, payoutStatus: "pending", status: "waiting", is_locked: false },
         data: {
           resolvedAt: new Date(),
           resolvedReason: "Bet lost - no payout",
           payoutStatus: "not_paid",
+          status: "lost",
           version: { increment: 1 },
         },
       });

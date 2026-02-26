@@ -14,26 +14,6 @@ import Button from '@/components/ui/Button'
 import { demoAnnouncements } from '@/lib/demoAnnouncements'
 import { useSession } from '../SessionProvider'
 
-// Mock user data
-const userData = {
-  name: 'Jogador',
-  username: 'player123',
-  email: 'player123@email.com',
-  avatar: null,
-  level: 15,
-  xp: 2450,
-  xpTonextLevelXp: 3000,
-  joinedAt: '15 de Janeiro, 2024',
-  country: 'Brasil',
-  bio: 'Jogador competitivo de VALORANT e LoL. Sempre buscando melhorar e ganhar!',
-}
-
-const walletData = {
-  balance: 1250.00,
-  tokens: 45,
-  totalDeposited: 2500.00,
-  totalWithdrawn: 1800.00,
-}
 
 const statsData = {
   totalBets: 156,
@@ -57,11 +37,6 @@ const achievements = [
   { id: '6', name: 'Milionário', description: 'Acumule R$ 10.000 em ganhos', icon: '💰', unlocked: false, progress: 52 },
 ]
 
-const connectedGames = [
-  { id: 'valorant', name: 'VALORANT', connected: true, username: 'Player123#BR1', rank: 'Diamond 2', image: '/images/valorant/thumbbig-1370812.webp' },
-  { id: 'lol', name: 'League of Legends', connected: true, username: 'Player123#BR1', rank: 'Platinum 1', image: '/images/lol/jinx-lol-arcane-765@5@l-thumb.jpg' },
-  { id: 'cs2', name: 'Counter-Strike 2', connected: false, username: null, rank: null, image: '/images/cs2/thumbbig-1183755.webp' },
-]
 
 const recentActivity = [
   { id: '1', type: 'win', game: 'VALORANT', amount: 45.50, date: 'Há 2 horas' },
@@ -72,7 +47,12 @@ const recentActivity = [
   { id: '6', type: 'achievement', name: 'Veterano', date: '2 dias atrás' },
 ]
 
-export default function ProfilePage({ walletInfo }: { walletInfo: any }) {
+export default function ProfilePage({ walletInfo, isConnectSteam }: { walletInfo: any, isConnectSteam: boolean }) {
+  const connectedGames = [
+    { id: 'valorant', name: 'VALORANT', connected: true, username: 'Player123#BR1', rank: 'Diamond 2', image: '/images/valorant/thumbbig-1370812.webp' },
+    { id: 'lol', name: 'League of Legends', connected: true, username: 'Player123#BR1', rank: 'Platinum 1', image: '/images/lol/jinx-lol-arcane-765@5@l-thumb.jpg' },
+    { id: 'cs2', name: 'Counter-Strike 2', connected: isConnectSteam, username: null, rank: null, image: '/images/cs2/thumbbig-1183755.webp' },
+  ]
   const session = useSession()
   const [activeTab, setActiveTab] = useState<'overview' | 'stats' | 'achievements' | 'games'>('overview')
 
@@ -124,7 +104,7 @@ export default function ProfilePage({ walletInfo }: { walletInfo: any }) {
                   <Badge variant="info">Nível {session.level}</Badge>
                 </div>
                 <p className="text-gray-400 mb-1">@{session.userName+session.discriminator}</p>
-                <p className="text-gray-500 text-sm">Membro desde {session.createdAt.toLocaleDateString()} • {userData.country}</p>
+                <p className="text-gray-500 text-sm">Membro desde {session.createdAt.toLocaleDateString()} • Brasil</p>
               </div>
 
               {/* Actions */}
@@ -142,9 +122,9 @@ export default function ProfilePage({ walletInfo }: { walletInfo: any }) {
           </div>
 
           {/* Bio */}
-          {userData.bio && (
+          {session.bio && (
             <Card className="p-4 mb-6">
-              <p className="text-gray-300">{userData.bio}</p>
+              <p className="text-gray-300">{session.bio}</p>
             </Card>
           )}
 
@@ -157,7 +137,7 @@ export default function ProfilePage({ walletInfo }: { walletInfo: any }) {
             <div className="h-3 w-full bg-slate-700 rounded-full overflow-hidden" role="progressbar" aria-valuenow={session.xp} aria-valuemin={0} aria-valuemax={session.nextLevelXp}>
               <div
                 className="h-full min-w-0 max-w-full bg-gradient-to-r from-sky-500 to-cyan-500 rounded-full transition-all duration-300"
-                style={{ width: session.nextLevelXp > 0 ? `${Math.min(100, Math.max(0, (session.xp / session.nextLevelXp) * 100))}%` : '0%' }}
+                style={{ width: `${Math.min(((session.xp ?? 0) / (session.nextLevelXp ?? 1)) * 100, 100)}%` }}
               />
             </div>
           </Card>

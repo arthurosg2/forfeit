@@ -1,10 +1,11 @@
 'use client'
 
-import { useState } from 'react'
-import { usePathname } from 'next/navigation'
-import Link from 'next/link'
-import Image from 'next/image'
 import { SIDEBAR_GAME_SUB_ITEMS } from '@/lib/navigationConfig'
+import Image from 'next/image'
+import Link from 'next/link'
+import { usePathname } from 'next/navigation'
+import { useState } from 'react'
+import OverlayButton from './OverlayButton'
 
 interface GameMenu {
   id: string
@@ -94,7 +95,8 @@ export default function Sidebar() {
         </div>
 
         {/* Clan - Em breve (hover) */}
-        <div className="p-4 border-b border-slate-800 group/clan cursor-default">
+        <div className="p-4 border-b border-slate-800 group/clan cursor-default relative overflow-hidden">
+          <OverlayButton />
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 bg-gradient-to-br from-sky-500 to-blue-600 rounded-full flex items-center justify-center text-white flex-shrink-0">
               <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -103,9 +105,6 @@ export default function Sidebar() {
             </div>
             <div className="flex-1 min-w-0">
               <p className="text-white font-medium text-sm truncate">Clan</p>
-              <p className="text-gray-500 text-xs truncate group-hover/clan:text-sky-400 transition-colors">
-                Em breve…
-              </p>
             </div>
             <span className="text-gray-500 group-hover/clan:text-sky-400 transition-colors" title="Em breve">
               <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">

@@ -29,11 +29,12 @@ export async function verifySession() {
               userName: true,
               fullName: true,
               email: true,
-              isVerified: true,
               discriminator: true,
-              createdAt: true,
               xp: true,
               level: true,
+              bio: true,
+              createdAt: true,
+              isVerified: true,
             }
           }
         }
@@ -379,6 +380,24 @@ export async function getXpRequiredForNextLevel(level: number) {
     }
 
     return levelInfo.xpRequired;
+  } catch (error) {
+    throw error;
+  }
+}
+
+export async function getSteamConnect(userId: number) {
+  try {
+    const steamConnection = await prisma.steamConnections.findUnique({
+      where: { userId: userId },
+      select: {
+        steamId: true,
+        personaName: true,
+        profileUrl: true,
+        isBanned: true,
+      },
+    });
+
+    return steamConnection;
   } catch (error) {
     throw error;
   }
