@@ -55,7 +55,7 @@ export default function AboutPage() {
       <main className="flex-1 container mx-auto px-6 py-12">
         {/* Nossa História */}
         <section className="mb-24">
-          <div className="grid md:grid-cols-2 gap-12 items-center max-w-6xl mx-auto">
+          <div className="grid md:grid-cols-2 gap-12 items-center container-responsive">
             <div>
               <h2 className="text-3xl font-bold text-white mb-6">Nossa História</h2>
               <p className="text-gray-400 mb-4 leading-relaxed">
@@ -101,7 +101,7 @@ export default function AboutPage() {
             </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 max-w-6xl mx-auto">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 container-responsive">
             {values.map((value, index) => (
               <Card key={index} hover className="p-6 text-center">
                 <span className="text-4xl mb-4 block">{value.icon}</span>
@@ -121,7 +121,7 @@ export default function AboutPage() {
             </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 max-w-6xl mx-auto">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 container-responsive">
             {team.map((member, index) => (
               <Card key={index} className="p-6 text-center">
                 <div className="w-20 h-20 bg-gradient-to-br from-sky-500 to-cyan-500 rounded-full mx-auto mb-4 flex items-center justify-center text-4xl">

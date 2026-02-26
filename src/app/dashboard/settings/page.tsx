@@ -110,7 +110,7 @@ export default function SettingsPage() {
         <HeaderLogged userName={session.userName} discriminator={session.discriminator} nextLevelXp={session.nextLevelXp} xp={session.xp} level={session.level} />
         <div className="flex-1 min-h-0 overflow-y-auto flex flex-col">
         <main className="flex-1 px-4 py-4 sm:px-6 sm:py-6">
-          <div className="max-w-6xl mx-auto">
+          <div className="container-responsive">
             {/* Email Verification Banner */}
             <div className="mb-6">
               <EmailVerificationBanner 

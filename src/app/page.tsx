@@ -431,7 +431,7 @@ export default function Home() {
             </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-6 max-w-6xl mx-auto">
+          <div className="grid grid-cols-1 md:grid-cols-4 gap-6 container-responsive">
             {howItWorks.map((item, index) => (
               <div key={index} className="relative">
                 <Card hover className="p-6 text-center h-full">
@@ -470,7 +470,7 @@ export default function Home() {
             </p>
           </div>
           
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 max-w-6xl mx-auto">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 container-responsive">
             {features.map((feature, index) => (
               <Card key={index} hover className="p-6">
                 <div className="flex items-start gap-4">
@@ -499,7 +499,7 @@ export default function Home() {
             </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-6xl mx-auto">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 container-responsive">
             {testimonials.map((testimonial, index) => (
               <Card key={index} className="p-6">
                 <div className="flex items-center gap-3 mb-4">
@@ -524,7 +524,7 @@ export default function Home() {
 
         {/* About Section */}
         <section className="mb-24">
-          <div className="grid md:grid-cols-2 gap-12 items-center max-w-6xl mx-auto">
+          <div className="grid md:grid-cols-2 gap-12 items-center container-responsive">
             <div>
               <Badge variant="info" className="mb-4">Quem somos</Badge>
               <h2 className="text-4xl font-bold text-white mb-6">

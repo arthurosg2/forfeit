@@ -284,7 +284,7 @@ export default function CounterStrike2Page() {
 
         {/* CS2 Specific Info */}
         <section className="mt-20">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-6xl mx-auto">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-8 container-responsive">
             <Card className="p-6">
               <h3 className="text-xl font-bold text-white mb-4 flex items-center gap-2">
                 <span className="text-2xl">🎯</span>

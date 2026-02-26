@@ -11,7 +11,6 @@ import { demoAnnouncements } from '@/lib/demoAnnouncements'
 import dynamic from 'next/dynamic'
 import Image from 'next/image'
 import Link from 'next/link'
-import { usePathname } from 'next/navigation'
 import { useState } from 'react'
 import { useSession } from '../SessionProvider'
 const Footer = dynamic(() => import('@/components/Footer'), { ssr: true })
@@ -64,9 +63,8 @@ const tournaments = [
 const userNeverBet = false
 
 export default function dashboardPage() {
-  const pathname = usePathname()
-  const basePath = pathname?.startsWith('/demo') ? '/demo' : '/dashboard'
   const session = useSession()
+  const basePath = '/dashboard'
   const [streakClaimed, setStreakClaimed] = useState(false)
 
   const userActiveBets = userNeverBet ? [] : activeBets
@@ -78,7 +76,7 @@ export default function dashboardPage() {
         <HeaderLogged userName={session.userName} discriminator={session.discriminator} nextLevelXp={session.nextLevelXp} xp={session.xp} level={session.level} />
         <div className="flex-1 min-h-0 overflow-y-auto flex flex-col">
         <main className="flex-1 px-4 py-4 sm:px-6 sm:py-6">
-          <div className="max-w-6xl mx-auto">
+          <div className="container-responsive">
         {/* Email Verification Banner - Mostrar quando email não verificado */}
         <div className="mb-6">
           <EmailVerificationBanner 

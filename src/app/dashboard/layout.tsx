@@ -14,7 +14,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
   const nextLevelXp = await getXpRequiredForNextLevel(session.level + 1);
 
   return (
-    <div className="h-screen w-full overflow-hidden flex">
+    <div className="min-h-screen h-screen w-full max-w-[100vw] overflow-hidden flex">
       <SessionProvider session={session} nextLevelXp={nextLevelXp}>
         <Suspense fallback={null}>
           <WelcomePopupGate>{children}</WelcomePopupGate>
