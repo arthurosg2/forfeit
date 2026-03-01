@@ -1,16 +1,15 @@
-version: '3.8'
 
 services:
   plataform:
     build:
       context: .
       dockerfile: ./.docker/plataform/dockerFile
-    container_name: forfeit_webpla_next.js
+    container_name: forfeit_webpla_next
     restart: unless-stopped
     ports:
       - "3000:3000"
     volumes:
-      - .:/forfeit_webpla_next.js
+      - .:/home/node/forfeit_webpla_next
     env_file:
       - .env
     environment:
@@ -31,7 +30,7 @@ services:
     build:
       context: .
       dockerfile: ./.docker/mysql/dockerFile
-    container_name: forfeit-mysql
+    container_name: forfeit_webpla-mysql
     restart: unless-stopped
     ports:
       - "3306:3306"

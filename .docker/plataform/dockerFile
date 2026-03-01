@@ -3,7 +3,7 @@ FROM node:22-alpine
 RUN apk add --no-cache libc6-compat
 
 
-WORKDIR /forfeit_webpla_next.js
+WORKDIR /home/node/forfeit_webpla_next
 
 # Dependências são instaladas via volume no docker-compose (dev)
 # Para produção: descomente as linhas abaixo
