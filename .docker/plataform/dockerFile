@@ -1,14 +1,10 @@
 FROM node:22-alpine
 # Instala dependências do sistema (opcional)
-RUN apk add --no-cache libc6-compat
-
-
 WORKDIR /home/node/forfeit_webpla_next
 
-# Dependências são instaladas via volume no docker-compose (dev)
-# Para produção: descomente as linhas abaixo
-# COPY package.json package-lock.json* ./
-# RUN npm ci --only=production
-# COPY . .
-# RUN npm run build
-# CMD ["npm", "start"]
+COPY . .
+
+RUN apk add --no-cache libc6-compat \
+    && npm install -g nodemon \
+    && npm install \
+    && npx prisma generate

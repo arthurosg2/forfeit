@@ -1,4 +1,3 @@
-
 services:
   plataform:
     build:
@@ -8,24 +7,21 @@ services:
     restart: unless-stopped
     ports:
       - "3000:3000"
-    volumes:
-      - .:/home/node/forfeit_webpla_next
     env_file:
       - .env
     environment:
       DATABASE_URL: mysql://root:forfeit@mysql:3306/forfeit
       HOSTNAME: 0.0.0.0
+      CHOKIDAR_USEPOLLING: 1
     depends_on:
       mysql:
         condition: service_healthy
     command: >
-      sh -c "npm install &&
-             npx prisma generate &&
-             npx prisma db push --force-reset &&
-             npm run dev -- --hostname 0.0.0.0"
+      sh -c "npx prisma db push --force-reset &&
+             node .docker/mysql/init/seed.js &&
+             nodemon --watch . --ext js,ts,tsx --exec 'npm run dev -- --hostname 0.0.0.0'"
     networks:
       - forfeit-network
-
   mysql:
     build:
       context: .

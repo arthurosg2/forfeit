@@ -1,9 +1,6 @@
--- MySQL init (schema is applied by Prisma db push from the app container)
-SELECT 1;
-
 -- Populando tabela leveis com XP acumulado (1 = 0 XP), até o 50
 
-INSERT INTO leveis (id, xpRequired, reward, badge, color, description, unlocks, type)
+INSERT INTO Levels (id, xpRequired, reward, badge, color, description, unlocks, type)
 VALUES
 (1, 0, NULL, NULL, '#CCCCCC', 'Nível inicial', NULL, 'Beginner'),
 (2, 400, '50 moedas', 'starter', '#00BFFF', 'Primeiro passo', NULL, 'Beginner'),
