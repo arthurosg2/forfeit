@@ -11,11 +11,15 @@ services:
       - .env
     environment:
       CHOKIDAR_USEPOLLING: 1
+    volumes:
+    - .:/home/node/forfeit_webpla_next
     depends_on:
       mysql:
         condition: service_healthy
     command: >
-      sh -c "npx prisma db push --force-reset &&
+      sh -c "npm install && 
+             npx prisma generate &&
+             npx prisma db push --force-reset &&
              node .docker/mysql/init/seed.js &&
              if [ \"$HOST_OS\" = 'linux' ]; then
                npm run dev -- --hostname 0.0.0.0;

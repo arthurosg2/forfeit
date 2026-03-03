@@ -1,10 +1,7 @@
 FROM node:22-alpine
 # Instala dependências do sistema (opcional)
+RUN apk add --no-cache libc6-compat \
+    && npm install -g nodemon
+    
 WORKDIR /home/node/forfeit_webpla_next
 
-COPY . .
-
-RUN apk add --no-cache libc6-compat \
-    && npm install -g nodemon \
-    && npm install \
-    && npx prisma generate
