@@ -10,8 +10,6 @@ services:
     env_file:
       - .env
     environment:
-      DATABASE_URL: mysql://root:forfeit@mysql:3306/forfeit
-      HOSTNAME: 0.0.0.0
       CHOKIDAR_USEPOLLING: 1
     depends_on:
       mysql:
@@ -19,14 +17,18 @@ services:
     command: >
       sh -c "npx prisma db push --force-reset &&
              node .docker/mysql/init/seed.js &&
-             nodemon --watch . --ext js,ts,tsx --exec 'npm run dev -- --hostname 0.0.0.0'"
+             if [ \"$HOST_OS\" = 'linux' ]; then
+               npm run dev -- --hostname 0.0.0.0;
+             else
+               nodemon --watch . --ext js,ts,tsx --exec 'npm run dev -- --hostname 0.0.0.0';
+             fi"
     networks:
       - forfeit-network
   mysql:
     build:
       context: .
       dockerfile: ./.docker/mysql/dockerFile
-    container_name: forfeit_webpla-mysql
+    container_name: forfeit_webpla_mysql
     restart: unless-stopped
     ports:
       - "3306:3306"
