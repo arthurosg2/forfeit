@@ -4,11 +4,10 @@ import Footer from '@/components/Footer'
 import Header from '@/components/Header'
 import Button from '@/components/ui/Button'
 import Card from '@/components/ui/Card'
-import dynamic from 'next/dynamic'
 import Image from 'next/image'
 import { useRouter } from 'next/navigation'
 import { useState } from 'react'
-const BettingInterface = dynamic(() => import('../../../../example/BettingInterface'), { ssr: false })
+import BettingInterface from '@/components/BettingInterface'
 
 export default function CounterStrike2Page() {
   const router = useRouter()

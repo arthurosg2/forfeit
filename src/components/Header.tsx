@@ -3,11 +3,27 @@
 import Link from 'next/link'
 import { useState, useRef } from 'react'
 import Button from './ui/Button'
+import HeaderLogged from './HeaderLogged'
+import { useSession } from '@/app/dashboard/SessionProvider'
 
 export default function Header() {
+  const session = useSession()
+  const isLoggedIn = !!session?.userId
   const [isMenuOpen, setIsMenuOpen] = useState(false)
   const [activeDropdown, setActiveDropdown] = useState<string | null>(null)
   const dropdownTimeoutRef = useRef<NodeJS.Timeout | null>(null)
+
+  if (isLoggedIn) {
+    return (
+      <HeaderLogged
+        userName={session.userName}
+        discriminator={session.discriminator}
+        nextLevelXp={session.nextLevelXp}
+        xp={session.xp}
+        level={session.level}
+      />
+    )
+  }
 
   const handleMouseEnter = (label: string) => {
     // Cancela qualquer timeout pendente

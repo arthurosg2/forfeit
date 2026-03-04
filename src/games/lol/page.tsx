@@ -6,7 +6,7 @@ import Header from '@/components/Header'
 import Card from '@/components/ui/Card'
 import Image from 'next/image'
 import { useState } from 'react'
-import BettingInterface from '../../../example/BettingInterface'
+import BettingInterface from '@/components/BettingInterface'
 
 export default function LeagueOfLegendsPage() {
   const [player, setPlayer] = useState<any>(null)

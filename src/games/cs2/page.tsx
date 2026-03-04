@@ -7,7 +7,7 @@ import Card from '@/components/ui/Card'
 import Image from 'next/image'
 import { useRouter } from 'next/navigation'
 import { useState } from 'react'
-import BettingInterface from '../../../example/BettingInterface'
+import BettingInterface from '@/components/BettingInterface'
 
 export default function CounterStrike2Page() {
   const router = useRouter()
