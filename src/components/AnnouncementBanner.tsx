@@ -118,44 +118,45 @@ export default function AnnouncementBanner({
           }`}
           hover={false}
         >
-          {/* Fundo estilo G-Loot: azul escuro / roxo */}
-          <div className="absolute inset-0 bg-gradient-to-br from-slate-900 via-indigo-950/80 to-slate-900" />
-          <div className="absolute inset-0 bg-gradient-to-r from-slate-950/50 via-transparent to-slate-950/70" />
+          {/* Imagem de fundo cobrindo o card inteiro */}
+          {item.image ? (
+            <>
+              <Image
+                src={item.image}
+                alt=""
+                fill
+                className="object-cover object-center"
+                sizes="(max-width: 768px) 100vw, 1200px"
+                quality={85}
+                priority={activeIndex === 0}
+              />
+              <div className="absolute inset-0 bg-gradient-to-br from-slate-950/85 via-slate-950/60 to-slate-950/90" />
+              <div className="absolute inset-0 bg-gradient-to-r from-slate-950/70 via-transparent to-slate-950/80" />
+            </>
+          ) : (
+            <>
+              <div className="absolute inset-0 bg-gradient-to-br from-slate-900 via-indigo-950/80 to-slate-900" />
+              <div className="absolute inset-0 flex items-center justify-center text-5xl opacity-40">
+                {item.icon ?? '🎮'}
+              </div>
+            </>
+          )}
 
-          <div className="relative flex min-h-[160px] md:min-h-[180px]">
-            {/* Esquerda: imagem/arte ou ícone */}
-            <div className="relative hidden sm:block w-32 md:w-40 lg:w-48 flex-shrink-0 overflow-hidden">
-              {item.image ? (
-                <Image
-                  src={item.image}
-                  alt=""
-                  fill
-                  className="object-cover object-left"
-                  sizes="192px"
-                  quality={85}
-                />
-              ) : (
-                <div className="absolute inset-0 flex items-center justify-center text-5xl opacity-60">
-                  {item.icon ?? '🎮'}
-                </div>
-              )}
-              <div className="absolute inset-0 bg-gradient-to-r from-slate-900/90 to-transparent" />
-            </div>
-
+          <div className="relative flex min-h-[140px] md:min-h-[160px] z-10">
             {/* Centro: headline, texto e botão */}
-            <div className="flex-1 flex flex-col justify-center px-4 sm:px-6 py-4 min-w-0">
-              <h2 className="text-xl md:text-2xl font-bold text-white mb-1">
+            <div className="flex-1 flex flex-col justify-center px-4 sm:px-6 py-3 min-w-0">
+              <h2 className="text-base md:text-lg font-bold text-white mb-0.5 leading-tight">
                 {headline}
               </h2>
               {body && (
-                <p className="text-sm md:text-base text-gray-300 mb-3 line-clamp-2 max-w-xl">
+                <p className="text-xs md:text-sm text-gray-300 mb-2 line-clamp-2 max-w-md">
                   {body}
                 </p>
               )}
               {cta && (
                 <Link
                   href={cta.href}
-                  className="inline-flex items-center justify-center px-5 py-2.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-white font-semibold text-sm transition-colors w-fit"
+                  className="inline-flex items-center justify-center px-4 py-2 rounded-md bg-emerald-500 hover:bg-emerald-400 text-white font-semibold text-xs md:text-sm transition-colors w-fit"
                 >
                   {cta.label}
                 </Link>
@@ -164,7 +165,7 @@ export default function AnnouncementBanner({
 
             {/* Direita: sidebar com lista e barrinha verde no ativo */}
             {visibleItems.length > 0 && (
-              <div className="w-44 md:w-52 flex-shrink-0 border-l border-slate-700/80 flex flex-col py-2 pr-0">
+              <div className="w-40 md:w-48 flex-shrink-0 border-l border-white/10 flex flex-col py-1.5 pr-0">
                 {visibleItems.map((it, i) => {
                   const isActive = i === activeIndex
                   const label = it.sidebarLabel ?? it.title ?? ''
@@ -178,15 +179,15 @@ export default function AnnouncementBanner({
                         setProgress(0)
                         startTimeRef.current = Date.now()
                       }}
-                      className={`relative flex flex-col items-stretch text-left py-2 pl-3 pr-2 rounded-l transition-colors ${
-                        isActive ? 'bg-slate-800/60' : 'hover:bg-slate-800/40'
+                      className={`relative flex flex-col items-stretch text-left py-1.5 pl-2.5 pr-2 rounded-l transition-colors ${
+                        isActive ? 'bg-black/30' : 'hover:bg-black/20'
                       }`}
                     >
-                      <span className={`text-xs font-medium ${isActive ? 'text-emerald-400' : 'text-gray-400'}`}>
+                      <span className={`text-[11px] md:text-xs font-medium ${isActive ? 'text-emerald-400' : 'text-gray-400'}`}>
                         {label || 'Anúncio'}
                       </span>
                       {sub && (
-                        <span className="text-xs text-gray-500 truncate mt-0.5">
+                        <span className="text-[10px] md:text-xs text-gray-400 truncate mt-0.5">
                           {sub}
                         </span>
                       )}

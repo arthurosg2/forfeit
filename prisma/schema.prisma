@@ -170,13 +170,16 @@ model WalletTransactions {
   amount        Decimal         @db.Decimal(18, 2)
   balanceBefore Decimal         @db.Decimal(18, 2)
   balanceAfter  Decimal         @db.Decimal(18, 2)
-  entityId   Int       @unique
-  entityType String         @db.VarChar(50)
+  entityId      Int
+  entityType    String         @db.VarChar(50)
   metadata      Json?
   description   String?
   createdAt     DateTime        @default(now())
 
   wallet UsersWallet @relation(fields: [walletId], references: [id], onDelete: Cascade)
+
+  // Um registro por entidade (ex.: um saque, uma aposta); entityId pode repetir entre tipos.
+  @@unique([walletId, entityType, entityId])
 }
 
 enum TransactionReason {
