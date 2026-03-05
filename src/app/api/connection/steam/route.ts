@@ -27,7 +27,7 @@ export async function GET(req: NextRequest) {
         
         const decryptedSession = await decrypt(sessionId);
         
-        await saveSteamConnection(decryptedSession!.userId, openId!, dataSummaries!, dataBans!);
+        await saveSteamConnection(decryptedSession!.user_id, openId!, dataSummaries!, dataBans!);
 
         return NextResponse.redirect(`${process.env.BASE_URL}/dashboard`);
 

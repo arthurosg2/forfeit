@@ -23,12 +23,29 @@ export async function register (email: string, password: string, username: strin
       const session = await signIn('credentials', { email, password, headersList });
       console.log('Login session:', session);
       
-      const encryptedSession = await encrypt({ sessionId: session.sessionId, userId: session.userId, expiresAt: session.expiry });
+      const tokenJWT = await encrypt({ session_id: session.session_id, 
+        user_id: session.user_id, 
+        email: session.email, 
+        full_name: session.full_name, 
+        user_name: session.user_name, 
+        bio: session.bio ?? '',
+        discriminator: session.discriminator, 
+        is_verified: session.is_verified, 
+        is_banned: session.is_banned, 
+       });
       
-      await cookieStore.set('session_id', encryptedSession, {
+      await cookieStore.set('session_id', tokenJWT, {
         httpOnly: true,
         path: '/',
-        maxAge: Math.floor((session.expiry.getTime() - new Date().getTime()) / 1000),
+        maxAge: Math.floor((60 * 60)),// 1 hour
+        secure: process.env.NODE_ENV === 'production',
+        sameSite: 'lax',
+      });
+
+      await cookieStore.set('refresh_token', session.refresh_token, {
+        httpOnly: true,
+        path: '/',
+        maxAge: Math.floor((60 * 60 * 24 * 7)),// 7 days
         secure: process.env.NODE_ENV === 'production',
         sameSite: 'lax',
       });

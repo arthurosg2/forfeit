@@ -1,21 +1,27 @@
-import { Suspense } from 'react';
-import { verifySession } from '@/lib/dataAccessLayer';
-import { redirect } from 'next/navigation';
-import { SessionProvider } from './SessionProvider';
-import { getXpRequiredForNextLevel } from '@/lib/dataAccessLayer';
 import WelcomePopupGate from '@/components/WelcomePopupGate';
+import { getCurrentXpAndLevel, getXpRequiredForNextLevel } from '@/lib/dataAccessLayer';
+import { Suspense } from 'react';
+import { SessionProvider } from './SessionProvider';
+import { headers } from 'next/headers';
+import { redirect } from 'next/navigation';
+
 
 export default async function DashboardLayout({ children }: { children: React.ReactNode }) {
-  const session = await verifySession();
-  if (!session) {
-    redirect('/auth/signin');
+  const headersList = await headers();
+  
+  const session = JSON.parse(headersList.get('x-session')!); // Lê o payload do header
+
+  if (!session || typeof session !== 'object') {
+    redirect('/dashboard');
   }
 
-  const nextLevelXp = await getXpRequiredForNextLevel(session.level + 1);
+  const nivelData = await getCurrentXpAndLevel(session.user_id);
+
+  const nextLevelXp = await getXpRequiredForNextLevel(nivelData.current_level + 1);
 
   return (
     <div className="min-h-screen h-screen w-full max-w-[100vw] overflow-hidden flex">
-      <SessionProvider session={session} nextLevelXp={nextLevelXp}>
+      <SessionProvider session={session} nivelData={nivelData} nextLevelXp={nextLevelXp}>
         <Suspense fallback={null}>
           <WelcomePopupGate>{children}</WelcomePopupGate>
         </Suspense>

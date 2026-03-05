@@ -17,7 +17,7 @@ model Users {
   fullName           String    @db.VarChar(100)
   xp      Int      @default(0)    // XP acumulada
   level Int      @default(1)    // Nível atual
-  bio                String?    @db.VarChar(255)
+  biografia                String?    @db.VarChar(255)
   age                Int
   cpf                String    @unique(map: "cpf_UNIQUE") @db.VarChar(20)
   phone              String    @db.VarChar(20)
@@ -230,6 +230,8 @@ model SteamBansAccount {
 model UserSessions {
   id String   @id @default(uuid())
   userId    Int
+  refreshToken  String    @unique @db.VarChar(255)
+  revokedAt     DateTime?
 
   secChUaPlatform String
   userAgent String

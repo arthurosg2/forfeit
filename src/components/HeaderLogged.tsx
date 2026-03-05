@@ -1,12 +1,12 @@
 'use client'
 
+import { getNavHref, HEADER_NAV_ITEMS, SIDEBAR_GAME_SUB_ITEMS, type HeaderNavItem } from '@/lib/navigationConfig'
 import Link from 'next/link'
+import { usePathname, useRouter} from 'next/navigation'
 import { useState } from 'react'
-import { usePathname } from 'next/navigation'
-import Button from './ui/Button'
 import Badge from './ui/Badge'
-import { HEADER_NAV_ITEMS, getNavHref, SIDEBAR_GAME_SUB_ITEMS, type HeaderNavItem } from '@/lib/navigationConfig'
-import OverlayButton from './OverlayButton'
+import Button from './ui/Button'
+import { logout }  from './actions/logout'
 
 interface UserData {
   name: string
@@ -41,15 +41,17 @@ const mockNotifications: Notification[] = [
   { id: '4', type: 'reward', title: 'Missão completa', message: 'Você completou 5 vitórias semanais! +50 tokens', time: '2h', read: true },
 ]
 
+
 export default function HeaderLogged({ userName, discriminator, nextLevelXp, xp, level }: { userName?: string; discriminator?: string; nextLevelXp?: number; xp?: number; level?: number }) {
+  const router = useRouter()
   const pathname = usePathname()
   const [isMenuOpen, setIsMenuOpen] = useState(false)
   const [isNotificationsOpen, setIsNotificationsOpen] = useState(false)
   const [isProfileOpen, setIsProfileOpen] = useState(false)
   const [notifications, setNotifications] = useState(mockNotifications)
-
+  
   const unreadCount = notifications.filter(n => !n.read).length
-
+  
   const isActive = (item: HeaderNavItem) => {
     if (item.href === '/dashboard') {
       const isGameSubPage = pathname && pathname.split('/').length >= 4 && ['missions', 'stats', 'bet'].includes(pathname.split('/')[3])
@@ -63,26 +65,26 @@ export default function HeaderLogged({ userName, discriminator, nextLevelXp, xp,
   }
   const navLinkClass = (item: HeaderNavItem) =>
     isActive(item)
-      ? 'px-4 py-2 text-white font-medium rounded-lg bg-sky-500/10 border border-sky-500/20'
-      : 'px-4 py-2 text-gray-400 hover:text-white rounded-lg hover:bg-slate-800/50 transition-colors'
-
+  ? 'px-4 py-2 text-white font-medium rounded-lg bg-sky-500/10 border border-sky-500/20'
+  : 'px-4 py-2 text-gray-400 hover:text-white rounded-lg hover:bg-slate-800/50 transition-colors'
+  
   const markAllAsRead = () => {
     setNotifications(notifications.map(n => ({ ...n, read: true })))
   }
-
+  
   const getNotificationIcon = (type: string) => {
     switch (type) {
       case 'reward':
         return '🎉'
       case 'bet':
         return '🎮'
-      case 'system':
-        return '📢'
-      default:
-        return '📌'
+        case 'system':
+          return '📢'
+          default:
+            return '📌'
     }
   }
-
+  
   const basePath = '/dashboard'
   const mobileGames = [
     { id: 'valorant', name: 'VALORANT' },
@@ -90,6 +92,14 @@ export default function HeaderLogged({ userName, discriminator, nextLevelXp, xp,
     { id: 'cs2', name: 'Counter-Strike 2' },
   ]
 
+  async function handleLogout() {
+    if ((await logout()).success) {
+      router.replace('/auth/signin')
+    } else {
+      console.error('Logout failed')
+    }
+  }
+  
   return (
     <header className="sticky top-0 z-50 bg-slate-900/95 backdrop-blur-md border-b border-slate-800/60">
       <div className="px-4 sm:px-6">
@@ -311,7 +321,9 @@ export default function HeaderLogged({ userName, discriminator, nextLevelXp, xp,
                   </nav>
 
                   <div className="p-2 border-t border-slate-700">
-                    <button className="flex items-center gap-3 px-3 py-2 text-red-400 hover:text-red-300 hover:bg-red-500/10 rounded-lg transition-colors w-full">
+                    <button className="flex items-center gap-3 px-3 py-2 text-red-400 hover:text-red-300 hover:bg-red-500/10 rounded-lg transition-colors w-full"
+                      onClick={handleLogout}
+                    >
                       <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
                       </svg>

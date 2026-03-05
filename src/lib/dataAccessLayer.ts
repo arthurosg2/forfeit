@@ -1,55 +1,9 @@
 import { PrismaClient } from '@/generated/prisma/client';
-import { decrypt } from '@/lib/session';
 import crypto from "crypto";
-import { cookies } from "next/headers";
 
 const globalForPrisma = globalThis as unknown as { prisma: PrismaClient };
 export const prisma = globalForPrisma.prisma ?? new PrismaClient();
 if (process.env.NODE_ENV !== 'production') globalForPrisma.prisma = prisma;
-
-export async function verifySession() {
-  try {
-    const cookieStore = await cookies();
-    const encryptedSession = cookieStore.get('session_id')?.value;
-    console.log('Encrypted session from cookie:', encryptedSession);
-    if (!encryptedSession) {
-      return false
-    }
-
-    const sessionPayload = await decrypt(encryptedSession);
-    const sessionId = sessionPayload!.sessionId;
-
-
-    const session = await prisma.userSessions.findUnique({
-        where: { id: sessionId },
-        include: {
-          user: {
-            select: {
-              id: true,
-              userName: true,
-              fullName: true,
-              email: true,
-              discriminator: true,
-              xp: true,
-              level: true,
-              bio: true,
-              createdAt: true,
-              isVerified: true,
-            }
-          }
-        }
-    })
-    // console.log('Session exists:', exist);
-    
-    if (!session) {
-      return false
-    }
-
-    return { sessionId: session.id, userId: session.user.id, email: session.user.email, fullName: session.user.fullName, userName: session.user.userName, isVerified: session.user.isVerified, discriminator: session.user.discriminator, createdAt: session.user.createdAt, xp: session.user.xp, level: session.user.level };
-  }catch (error) {
-    throw error;
-  }
-}
 
 export async function SignUp(email: string, password: string, username: string, fullName: string, age: number, cpf: string, phone: string) {
     try {
@@ -118,20 +72,50 @@ export async function signIn(type: string, { email, password, headersList }: { e
     if (hashDigitado !== hashSalvo) {
       throw new Error('Invalid credentials.');
     }
+    
+    const refreshToken = `${Date.now()}:${crypto.randomBytes(64).toString("hex")}`;
+    const refreshTokenHashed = crypto.createHash("sha256").update(refreshToken).digest("hex");
 
     const session = await prisma.userSessions.create({
       data: {
-        userId: user.id,
+        refreshToken: refreshTokenHashed,
         ip,
         userAgent,
         secChUaPlatform,
         acceptLanguage,
         createdAt: new Date(),
-        expiresAt: new Date(Date.now() + 1000 * 60 * 60 * 24 * 7) // 7 days
+        expiresAt: new Date(Date.now() + 1000 * 60 * 60 * 24 * 7), // 7 days
+        user: {
+          connect: { id: user.id }
+        }
+      },
+      include: {
+        user: {
+          select: {
+            id: true,
+            email: true,
+            fullName: true,
+            userName: true,
+            discriminator: true,
+            biografia: true,
+            isVerified: true,
+            isBanned: true,
+          }
+        }
       }
-    }); 
-    console.log(session);
-    return {sessionId: session.id, userId: session.userId, expiry: session.expiresAt};
+    });
+
+    return { session_id: session.id,
+          refresh_token: refreshToken,
+          user_id: session.user.id, 
+          email: session.user.email, 
+          full_name: session.user.fullName, 
+          user_name: session.user.userName, 
+          discriminator: session.user.discriminator, 
+          bio: session.user.biografia,
+          is_verified: session.user.isVerified, 
+          is_banned: session.user.isBanned, 
+      };  
   }catch (error) {
     throw error;
   }
@@ -157,6 +141,8 @@ export async function registerUserAuthexe(sessionId: string, code: string): Prom
   }
   return code;
 }
+
+
 
 // token create to password change
 export async function tokenCPC(email : string): Promise<string> {
@@ -291,20 +277,50 @@ export async function createSessionWithoutPassword(userId: number, headersList: 
     const secChUaPlatform = headersList.get('sec-ch-ua-platform') || 'unknown';
     const acceptLanguage = headersList.get('accept-language') || 'unknown';
 
+    const refreshToken = `${Date.now()}:${crypto.randomBytes(64).toString("hex")}`;
+    const refreshTokenHashed = crypto.createHash("sha256").update(refreshToken).digest("hex");
+
     const session = await prisma.userSessions.create({
       data: {
-        userId: userId,
+        refreshToken: refreshTokenHashed,
         ip,
         userAgent,
         secChUaPlatform,
         acceptLanguage,
         createdAt: new Date(),
-        expiresAt: new Date(Date.now() + 1000 * 60 * 60 * 24 * 7) // 7 dias
+        expiresAt: new Date(Date.now() + 1000 * 60 * 60 * 24 * 7), // 7 days
+        user: {
+          connect: { id: userId }
+        }
+      },
+      include: {
+        user: {
+          select: {
+            id: true,
+            email: true,
+            fullName: true,
+            userName: true,
+            discriminator: true,
+            biografia: true,
+            isVerified: true,
+            isBanned: true,
+          }
+        }
       }
     });
-    
-    return session
-  } catch (error) {
+
+    return { sessionId: session.id,
+          refreshToken: refreshToken,
+          user_id: session.user.id, 
+          email: session.user.email, 
+          full_name: session.user.fullName, 
+          user_name: session.user.userName, 
+          discriminator: session.user.discriminator, 
+          bio: session.user.biografia,
+          is_verified: session.user.isVerified, 
+          is_banned: session.user.isBanned, 
+        };  
+  }catch (error) {
     throw error;
   }
 }
@@ -368,15 +384,15 @@ export async function getGamesOdds() {
   }
 }
 
-export async function getXpRequiredForNextLevel(level: number) {
+export async function getXpRequiredForNextLevel(nextLevelXp: number) {
   try {
     const levelInfo = await prisma.levels.findUnique({
-      where: { id: level },
+      where: { id: nextLevelXp },
       select: { xpRequired: true }
     });
 
     if (!levelInfo) {
-      throw new Error('Level info not found for level: ' + level);
+      throw new Error('Level info not found for level: ' + nextLevelXp);
     }
 
     return levelInfo.xpRequired;
@@ -398,6 +414,40 @@ export async function getSteamConnect(userId: number) {
     });
 
     return steamConnection;
+  } catch (error) {
+    throw error;
+  }
+}
+
+export async function getCurrentXpAndLevel(userId: number) {
+  try {    const user = await prisma.users.findUnique({
+      where: { id: userId },
+      select: {
+        xp: true,
+        level: true,
+      },
+    });
+
+    if (!user) {
+      throw new Error('User not found for ID: ' + userId);
+    }
+
+    return {
+      current_xp: user.xp,
+      current_level: user.level
+    };
+  } catch (error) {
+    throw error;
+  }
+}
+
+export async function revokeSession(refreshToken: string) {
+  try {
+    await prisma.userSessions.delete({
+      where: {
+        refreshToken: refreshToken
+      }
+    });
   } catch (error) {
     throw error;
   }
