@@ -21,11 +21,13 @@ export default async function DashboardLayout({ children }: { children: React.Re
 
   return (
     <div className="min-h-screen h-screen w-full max-w-[100vw] overflow-hidden flex">
-      <SessionProvider session={session} nivelData={nivelData} nextLevelXp={nextLevelXp}>
-        <Suspense fallback={null}>
-          <WelcomePopupGate>{children}</WelcomePopupGate>
-        </Suspense>
-      </SessionProvider>
+      <div className="flex-1 min-w-0 min-h-0 w-full flex flex-col overflow-hidden">
+        <SessionProvider session={session} nivelData={nivelData} nextLevelXp={nextLevelXp}>
+          <Suspense fallback={null}>
+            <WelcomePopupGate>{children}</WelcomePopupGate>
+          </Suspense>
+        </SessionProvider>
+      </div>
     </div>
   );
 }
