@@ -1,8 +1,8 @@
 'use client'
 
-import Link from 'next/link'
 import Image from 'next/image'
-import { useEffect, useMemo, useState, useRef } from 'react'
+import Link from 'next/link'
+import { useEffect, useMemo, useRef, useState } from 'react'
 
 import Card from '@/components/ui/Card'
 
@@ -121,15 +121,18 @@ export default function AnnouncementBanner({
           {/* Imagem de fundo cobrindo o card inteiro */}
           {item.image ? (
             <>
-              <Image
-                src={item.image}
-                alt=""
-                fill
-                className="object-cover object-center"
-                sizes="(max-width: 768px) 100vw, 1200px"
-                quality={85}
-                priority={activeIndex === 0}
-              />
+              <div className="absolute inset-0 overflow-hidden">
+                <Image
+                  src={item.image}
+                  alt=""
+                  fill
+                  className="object-cover object-center w-full h-full"
+                  sizes="(max-width: 768px) 100vw, 1200px"
+                  quality={85}
+                  priority={activeIndex === 0}
+                  style={{ objectPosition: 'center center' }}
+                />
+              </div>
               <div className="absolute inset-0 bg-gradient-to-br from-slate-950/85 via-slate-950/60 to-slate-950/90" />
               <div className="absolute inset-0 bg-gradient-to-r from-slate-950/70 via-transparent to-slate-950/80" />
             </>
