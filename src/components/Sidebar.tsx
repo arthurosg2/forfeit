@@ -7,6 +7,9 @@ import { usePathname } from 'next/navigation'
 import { useState } from 'react'
 import OverlayButton from './OverlayButton'
 
+const SIDEBAR_WIDTH_COLLAPSED = '4rem'   // w-16
+const SIDEBAR_WIDTH_EXPANDED = '18rem'   // w-72
+
 interface GameMenu {
   id: string
   name: string
@@ -20,6 +23,10 @@ export default function Sidebar() {
   const pathname = usePathname()
   const isDemo = pathname?.startsWith('/demo')
   const basePath = isDemo ? '/demo' : '/dashboard'
+
+  const [isPinned, setIsPinned] = useState(true)
+  const [isHovered, setIsHovered] = useState(false)
+  const isExpanded = isPinned || isHovered
   
   const [games, setGames] = useState<GameMenu[]>([
     {
@@ -78,39 +85,55 @@ export default function Sidebar() {
   const subTextClass = (active: boolean) =>
     active ? 'text-sm text-white font-medium' : 'text-sm text-gray-400 group-hover:text-white'
 
+  const sidebarWidth = isExpanded ? SIDEBAR_WIDTH_EXPANDED : SIDEBAR_WIDTH_COLLAPSED
+
   return (
-    <>
-      {/* Sidebar: oculto em telas pequenas, visível a partir de md */}
-      <aside className="fixed left-0 top-0 bottom-0 w-64 md:w-72 h-screen bg-slate-900/95 border-r border-slate-800 flex flex-col z-40 hidden md:flex">
+    <div
+      className="hidden md:block flex-shrink-0 transition-[width] duration-200 ease-out relative"
+      style={{ width: sidebarWidth, minWidth: SIDEBAR_WIDTH_COLLAPSED }}
+    >
+      {/* Sidebar fixa: fica dentro do wrapper que reserva espaço no fluxo */}
+      <aside
+        className="fixed left-0 top-0 bottom-0 h-screen bg-slate-900/95 border-r border-slate-800 flex flex-col z-40 transition-[width] duration-200 ease-out overflow-hidden"
+        style={{ width: sidebarWidth }}
+        onMouseEnter={() => setIsHovered(true)}
+        onMouseLeave={() => setIsHovered(false)}
+      >
         {/* Logo */}
-        <div className="p-4 border-b border-slate-800">
-          <Link href={basePath} className="flex items-center space-x-3 group">
-            <div className="w-10 h-10 bg-gradient-to-br from-sky-500 via-cyan-500 to-blue-600 rounded-lg flex items-center justify-center shadow-lg shadow-sky-500/25">
+        <div className="p-4 border-b border-slate-800 flex-shrink-0">
+          <Link href={basePath} className="flex items-center space-x-3 group min-w-0">
+            <div className="w-10 h-10 bg-gradient-to-br from-sky-500 via-cyan-500 to-blue-600 rounded-lg flex items-center justify-center shadow-lg shadow-sky-500/25 flex-shrink-0">
               <span className="text-white font-bold text-lg">F</span>
             </div>
-            <span className="text-xl font-bold bg-gradient-to-r from-sky-400 to-cyan-300 bg-clip-text text-transparent">
-              ForFeit
-            </span>
+            {isExpanded && (
+              <span className="text-xl font-bold bg-gradient-to-r from-sky-400 to-cyan-300 bg-clip-text text-transparent whitespace-nowrap">
+                ForFeit
+              </span>
+            )}
           </Link>
         </div>
 
         {/* Clan - Em breve (hover) */}
-        <div className="p-4 border-b border-slate-800 group/clan cursor-default relative overflow-hidden">
+        <div className="p-4 border-b border-slate-800 group/clan cursor-default relative overflow-hidden flex-shrink-0">
           <OverlayButton />
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-3 min-w-0">
             <div className="w-10 h-10 bg-gradient-to-br from-sky-500 to-blue-600 rounded-full flex items-center justify-center text-white flex-shrink-0">
               <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
               </svg>
             </div>
-            <div className="flex-1 min-w-0">
-              <p className="text-white font-medium text-sm truncate">Clan</p>
-            </div>
-            <span className="text-gray-500 group-hover/clan:text-sky-400 transition-colors" title="Em breve">
-              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
-              </svg>
-            </span>
+            {isExpanded && (
+              <>
+                <div className="flex-1 min-w-0">
+                  <p className="text-white font-medium text-sm truncate">Clan</p>
+                </div>
+                <span className="text-gray-500 group-hover/clan:text-sky-400 transition-colors flex-shrink-0" title="Em breve">
+                  <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
+                  </svg>
+                </span>
+              </>
+            )}
           </div>
         </div>
 
@@ -123,7 +146,7 @@ export default function Sidebar() {
                 onClick={() => toggleGame(game.id)}
                 className={gameHeaderClass(game)}
               >
-                <div className="flex items-center gap-3">
+                <div className="flex items-center gap-3 min-w-0">
                   <div className="w-6 h-6 rounded overflow-hidden flex-shrink-0">
                     <Image
                       src={game.image}
@@ -133,25 +156,31 @@ export default function Sidebar() {
                       className="w-full h-full object-cover"
                     />
                   </div>
-                  <span className={`text-sm font-medium ${isGameActive(game.id) ? 'text-white' : game.isConnected ? 'text-white' : 'text-gray-500'}`}>
-                    {game.name}
-                  </span>
-                  {!game.isConnected && (
-                    <span className="text-xs text-gray-600">(não conectado)</span>
+                  {isExpanded && (
+                    <>
+                      <span className={`text-sm font-medium truncate ${isGameActive(game.id) ? 'text-white' : game.isConnected ? 'text-white' : 'text-gray-500'}`}>
+                        {game.name}
+                      </span>
+                      {!game.isConnected && (
+                        <span className="text-xs text-gray-600 flex-shrink-0">(não conectado)</span>
+                      )}
+                    </>
                   )}
                 </div>
-                <svg 
-                  className={`w-4 h-4 text-gray-400 transition-transform duration-200 ${game.isExpanded ? 'rotate-180' : ''}`} 
-                  fill="none" 
-                  stroke="currentColor" 
-                  viewBox="0 0 24 24"
-                >
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
-                </svg>
+                {isExpanded && (
+                  <svg 
+                    className={`w-4 h-4 text-gray-400 transition-transform duration-200 flex-shrink-0 ${game.isExpanded ? 'rotate-180' : ''}`} 
+                    fill="none" 
+                    stroke="currentColor" 
+                    viewBox="0 0 24 24"
+                  >
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+                  </svg>
+                )}
               </button>
 
               {/* Sub Menu */}
-              {(game.isExpanded || isGameActive(game.id)) && (
+              {isExpanded && (game.isExpanded || isGameActive(game.id)) && (
                 <div className="bg-slate-800/20">
                   {SIDEBAR_GAME_SUB_ITEMS.map((sub) => {
                     const active = isSubItemActive(game.id, sub.pathSegment)
@@ -172,7 +201,7 @@ export default function Sidebar() {
                         <svg className={subIconClass(active)} fill="none" stroke="currentColor" viewBox="0 0 24 24">
                           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d={iconPath} />
                         </svg>
-                        <span className={subTextClass(active)}>{sub.label}</span>
+                        {isExpanded && <span className={subTextClass(active)}>{sub.label}</span>}
                       </Link>
                     )
                   })}
@@ -182,37 +211,61 @@ export default function Sidebar() {
           ))}
 
           {/* Add Game */}
-          <div className="px-4 mt-4">
-            <Link
-              href="/games"
-              className="flex items-center gap-3 px-3 py-2.5 rounded-lg border border-dashed border-slate-700 hover:border-sky-500/50 hover:bg-slate-800/30 transition-all group"
-            >
-              <div className="w-6 h-6 rounded bg-slate-800 flex items-center justify-center group-hover:bg-sky-500/20">
-                <svg className="w-4 h-4 text-gray-500 group-hover:text-sky-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
-                </svg>
-              </div>
-              <span className="text-sm text-gray-500 group-hover:text-gray-300">Adicionar Jogo</span>
-            </Link>
-          </div>
+          {isExpanded && (
+            <div className="px-4 mt-4">
+              <Link
+                href="/dashboard/games"
+                className="flex items-center gap-3 px-3 py-2.5 rounded-lg border border-dashed border-slate-700 hover:border-sky-500/50 hover:bg-slate-800/30 transition-all group"
+              >
+                <div className="w-6 h-6 rounded bg-slate-800 flex items-center justify-center group-hover:bg-sky-500/20">
+                  <svg className="w-4 h-4 text-gray-500 group-hover:text-sky-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
+                  </svg>
+                </div>
+                <span className="text-sm text-gray-500 group-hover:text-gray-300">Adicionar Jogo</span>
+              </Link>
+            </div>
+          )}
         </nav>
 
-        {/* Bottom Actions */}
-        <div className="p-4 border-t border-slate-800 space-y-2">
-          <Link
-            href="/premium"
-            className="flex items-center gap-3 px-3 py-2 rounded-lg bg-gradient-to-r from-amber-500/10 to-yellow-500/10 border border-amber-500/20 hover:border-amber-500/40 transition-colors group"
+        {/* Bottom: Premium + Alfinete fixar/desfixar */}
+        <div className="p-4 border-t border-slate-800 space-y-2 flex-shrink-0">
+          {isExpanded && (
+            <Link
+              href="/premium"
+              className="flex items-center gap-3 px-3 py-2 rounded-lg bg-gradient-to-r from-amber-500/10 to-yellow-500/10 border border-amber-500/20 hover:border-amber-500/40 transition-colors group"
+            >
+              <svg className="w-5 h-5 text-amber-400 flex-shrink-0" fill="currentColor" viewBox="0 0 24 24">
+                <path d="M12 2L15.09 8.26L22 9.27L17 14.14L18.18 21.02L12 17.77L5.82 21.02L7 14.14L2 9.27L8.91 8.26L12 2Z" />
+              </svg>
+              <span className="text-sm text-amber-400 group-hover:text-amber-300 font-medium">Premium</span>
+            </Link>
+          )}
+          <button
+            type="button"
+            onClick={() => setIsPinned(!isPinned)}
+            className="w-full flex items-center justify-center gap-2 px-3 py-2.5 rounded-lg font-medium text-sm bg-sky-400/25 border border-sky-400 text-sky-200 hover:bg-sky-400/35 hover:border-sky-300 hover:text-white transition-all shadow-sm shadow-sky-500/20"
+            title={isPinned ? 'Desfixar (sidebar recolhe ao sair com o mouse)' : 'Fixar (sidebar sempre aberta)'}
           >
-            <svg className="w-5 h-5 text-amber-400" fill="currentColor" viewBox="0 0 24 24">
-              <path d="M12 2L15.09 8.26L22 9.27L17 14.14L18.18 21.02L12 17.77L5.82 21.02L7 14.14L2 9.27L8.91 8.26L12 2Z" />
-            </svg>
-            <span className="text-sm text-amber-400 group-hover:text-amber-300 font-medium">Premium</span>
-          </Link>
+            {isPinned ? (
+              <>
+                <svg className="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" />
+                </svg>
+                {isExpanded && <span>Desfixar</span>}
+              </>
+            ) : (
+              <>
+                <svg className="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" />
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4l16 16" />
+                </svg>
+                {isExpanded && <span>Fixar</span>}
+              </>
+            )}
+          </button>
         </div>
       </aside>
-
-      {/* Spacer: oculto em mobile para conteúdo full width */}
-      <div className="hidden md:block w-64 lg:w-72 flex-shrink-0" aria-hidden="true" />
-    </>
+    </div>
   )
 }
