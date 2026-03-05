@@ -32,6 +32,7 @@ export function getNavHref(item: HeaderNavItem, pathname: string | null): string
  * Só incluir aqui rotas que são POR JOGO (path inclui :gameId).
  */
 export const SIDEBAR_GAME_SUB_ITEMS = [
+  { pathSegment: 'connect', label: 'Conectar' },
   { pathSegment: 'missions', label: 'Missões' },
   { pathSegment: 'stats', label: 'Estatísticas' },
   { pathSegment: 'bet', label: 'Deduce' },
