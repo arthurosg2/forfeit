@@ -14,6 +14,8 @@ export interface AnnouncementItem {
   message?: string
   icon?: string
   image?: string
+  /** Posição de referência para recorte da imagem: 'center' | 'top' | 'bottom' */
+  imageAnchor?: 'center' | 'top' | 'bottom'
   badge?: string
   variant?: AnnouncementVariant
   cta?: { label: string; href: string }
@@ -95,6 +97,9 @@ export default function AnnouncementBanner({
   if (!visibleItems.length) return null
 
   const item = visibleItems[activeIndex]
+  const imageAnchor = (item.imageAnchor ?? 'center') as 'center' | 'top' | 'bottom'
+  const anchorClass = imageAnchor === 'top' ? 'object-top' : imageAnchor === 'bottom' ? 'object-bottom' : 'object-center'
+  const objectPosition = imageAnchor === 'top' ? 'center top' : imageAnchor === 'bottom' ? 'center bottom' : 'center center'
   const headline = item.title ?? 'Anúncio'
   const body = item.message
   const cta = item.cta
@@ -126,11 +131,11 @@ export default function AnnouncementBanner({
                   src={item.image}
                   alt=""
                   fill
-                  className="object-cover object-center w-full h-full"
+                  className={`object-cover ${anchorClass} w-full h-full`}
                   sizes="(max-width: 768px) 100vw, 1200px"
                   quality={85}
                   priority={activeIndex === 0}
-                  style={{ objectPosition: 'center center' }}
+                  style={{ objectPosition: objectPosition }}
                 />
               </div>
               <div className="absolute inset-0 bg-gradient-to-br from-slate-950/85 via-slate-950/60 to-slate-950/90" />
