@@ -42,7 +42,7 @@ const mockNotifications: Notification[] = [
 ]
 
 
-export default function HeaderLogged({ userName, discriminator, nextLevelXp, xp, level }: { userName?: string; discriminator?: string; nextLevelXp?: number; xp?: number; level?: number }) {
+export default function HeaderLogged({ userName, discriminator, nextLevelXp, xp, level }: { userName: string; discriminator: string; nextLevelXp: number; xp: number; level: number }) {
   const router = useRouter()
   const pathname = usePathname()
   const [isMenuOpen, setIsMenuOpen] = useState(false)

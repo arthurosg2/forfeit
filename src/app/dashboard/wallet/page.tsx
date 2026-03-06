@@ -1,20 +1,21 @@
 import { getUserWalletAllInfo } from '@/lib/dataAccessLayer'
-import { decrypt } from '@/lib/session'
-import { cookies } from 'next/headers'
+
 import WalletPage from './wallet'
 import { redirect } from 'next/navigation';
+import { headers } from 'next/headers';
 
 export default async function walletSSR() {
-  const cookieStore = await cookies();
-  const sessionIdCookie = cookieStore.get('session_id');
-  if (!sessionIdCookie?.value) return null
+  const headersList = await headers();
+      
+  const session = JSON.parse(headersList.get('x-session')!); // Lê o payload do header
 
-  const sessionCookie = sessionIdCookie.value
-  const sessionData = await decrypt(sessionCookie)
-  if (!sessionData) return redirect('/auth/signin')
+  if (!session || typeof session !== 'object') {
+    redirect('/auth/signin');
+  }
+  
 
   // Chamada direta ao DB, sem fetch
-  const walletInfo = await getUserWalletAllInfo(sessionData.userId)
+  const walletInfo = await getUserWalletAllInfo(session.user_id)
 
   console.log('Wallet info in SSR:', walletInfo)  
   return <WalletPage walletInfo={walletInfo} />

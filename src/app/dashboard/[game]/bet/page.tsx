@@ -4,15 +4,16 @@ import { cookies } from 'next/headers'
 import Bet from './bet'
 import { redirect } from 'next/navigation';
 import { getSteamConnect } from '@/lib/dataAccessLayer';
+import { headers } from 'next/headers';
 
 export default async function walletSSR() {
-  const cookieStore = await cookies();
-  const sessionIdCookie = cookieStore.get('session_id');
-  if (!sessionIdCookie?.value) return redirect('/auth/signin')
+  const headersList = await headers();
+    
+  const session = JSON.parse(headersList.get('x-session')!); // Lê o payload do header
 
-  const sessionCookie = sessionIdCookie.value
-  const sessionData = await decrypt(sessionCookie)
-  if (!sessionData) return redirect('/auth/signin')
+  if (!session || typeof session !== 'object') {
+    redirect('/auth/signin');
+  }
 
   // Chamada direta ao DB, sem fetch
   const gamesOdds = await getGamesOdds()
@@ -23,7 +24,7 @@ export default async function walletSSR() {
 
   const lolOdds = gamesOdds.filter(games => games.game === 'LeagueOfLegends');
 
-  const isConnectSteam = await getSteamConnect(sessionData.userId)? true : false;
+  const isConnectSteam = await getSteamConnect(session.user_id)? true : false;
 
   return <Bet cs2odds={cs2odds} valorantOdds={valorantOdds} lolOdds={lolOdds} isConnectSteam={isConnectSteam} />
 }

@@ -53,7 +53,7 @@ export default function DashboardWithdrawPage() {
     setSuccess(false)
     setTransactionCode(null)
     try {
-      const result = await withdrawalUserWallet(amount)
+      const result = await withdrawalUserWallet(amount, session.user_id)
       setSuccess(true)
       setAmount('')
       if (result?.transactionCode) setTransactionCode(result.transactionCode)
@@ -69,11 +69,11 @@ export default function DashboardWithdrawPage() {
       <Sidebar />
       <div className="flex-1 flex flex-col min-h-0 min-w-0">
         <HeaderLogged
-          userName={session.userName}
+          userName={session.user_name}
           discriminator={session.discriminator}
           nextLevelXp={session.nextLevelXp}
-          xp={session.xp}
-          level={session.level}
+          xp={session.nivelData.current_xp}
+          level={session.nivelData.current_level}
         />
         <div className="flex-1 min-h-0 overflow-y-auto flex flex-col bg-gradient-to-b from-slate-950 via-black to-cyan-950/20">
           <main className="flex-1 px-4 py-4 sm:px-6 sm:py-6">

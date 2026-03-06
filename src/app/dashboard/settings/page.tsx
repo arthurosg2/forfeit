@@ -107,7 +107,13 @@ export default function SettingsPage() {
     <div className="flex-1 min-h-0 min-w-0 flex bg-slate-950">
       <Sidebar />
       <div className="flex-1 flex flex-col min-h-0 min-w-0">
-        <HeaderLogged userName={session.userName} discriminator={session.discriminator} nextLevelXp={session.nextLevelXp} xp={session.xp} level={session.level} />
+        <HeaderLogged
+          userName={session.user_name}
+          discriminator={session.discriminator}
+          nextLevelXp={session.nextLevelXp}
+          xp={session.nivelData.current_xp}
+          level={session.nivelData.current_level}
+        />        
         <div className="flex-1 min-h-0 overflow-y-auto flex flex-col">
         <main className="flex-1 px-4 py-4 sm:px-6 sm:py-6">
           <div className="container-responsive">

@@ -12,7 +12,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
   const session = JSON.parse(headersList.get('x-session')!); // Lê o payload do header
 
   if (!session || typeof session !== 'object') {
-    redirect('/dashboard');
+    redirect('/auth/signin');
   }
 
   const nivelData = await getCurrentXpAndLevel(session.user_id);

@@ -1,22 +1,22 @@
 import { getUserWalletAllInfo } from '@/lib/dataAccessLayer'
-import { decrypt } from '@/lib/session'
-import { cookies } from 'next/headers'
 import ProfilePage from './profile'
 import { redirect } from 'next/navigation';
 import { getSteamConnect } from '@/lib/dataAccessLayer';
+import { headers } from 'next/headers';
 
 export default async function profileSSR() {
-  const cookieStore = await cookies();
-  const sessionIdCookie = cookieStore.get('session_id');
-  if (!sessionIdCookie?.value) return redirect('/auth/signin')
+  const headersList = await headers();
+    
+  const session = JSON.parse(headersList.get('x-session')!); // Lê o payload do header
 
-  const sessionCookie = sessionIdCookie.value
-  const sessionData = await decrypt(sessionCookie)
-  if (!sessionData) return redirect('/auth/signin')
+  if (!session || typeof session !== 'object') {
+    redirect('/auth/signin');
+  }
+  
 
-  const walletInfo = await getUserWalletAllInfo(sessionData.userId)
+  const walletInfo = await getUserWalletAllInfo(session.user_id)
 
-  const isConnectSteam = await getSteamConnect(sessionData.userId)? true : false;
+  const isConnectSteam = await getSteamConnect(session.user_id) ? true : false;
 
   return <ProfilePage walletInfo={walletInfo} isConnectSteam={isConnectSteam} />
 }

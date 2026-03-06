@@ -5,11 +5,9 @@ import crypto from "crypto";
 
 const prisma = new PrismaClient();
 
-export async function withdrawalUserWallet(amount: string) {
+export async function withdrawalUserWallet(amount: string, user_id: number) {
     //review this here later add isverify session
     try{
-        const userId = 1; 
-
         const withdrawal = {
             amount: amount,
             provider: '...',
@@ -18,7 +16,7 @@ export async function withdrawalUserWallet(amount: string) {
         } 
 
         const wallet = await prisma.usersWallet.findUnique({
-            where: { id: userId, is_locked: false },
+            where: { id: user_id, is_locked: false },
         });
 
         if (!wallet) {

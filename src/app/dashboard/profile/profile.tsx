@@ -60,7 +60,13 @@ export default function ProfilePage({ walletInfo, isConnectSteam }: { walletInfo
     <div className="flex-1 min-h-0 min-w-0 flex bg-slate-950">
       <Sidebar />
       <div className="flex-1 flex flex-col min-h-0 min-w-0">
-        <HeaderLogged userName={session.userName} discriminator={session.discriminator} nextLevelXp={session.nextLevelXp} xp={session.xp} level={session.level} />
+        <HeaderLogged
+          userName={session.user_name}
+          discriminator={session.discriminator}
+          nextLevelXp={session.nextLevelXp}
+          xp={session.nivelData.current_xp}
+          level={session.nivelData.current_level}
+        />        
         <div className="flex-1 min-h-0 overflow-y-auto flex flex-col">
         <main className="flex-1 px-4 py-4 sm:px-6 sm:py-6">
           <div className="container-responsive">
@@ -92,7 +98,7 @@ export default function ProfilePage({ walletInfo, isConnectSteam }: { walletInfo
               {/* Avatar */}
               <div className="relative">
                 <div className="w-32 h-32 bg-gradient-to-br from-sky-500 to-cyan-500 rounded-2xl flex items-center justify-center text-white text-5xl font-bold border-4 border-slate-950 shadow-xl">
-                  {session.userName.charAt(0).toUpperCase()}
+                  {session.user_name.charAt(0).toUpperCase()}
                 </div>
                 <div className="absolute -bottom-2 -right-2 w-8 h-8 bg-green-500 rounded-full border-4 border-slate-950"></div>
               </div>
@@ -100,11 +106,11 @@ export default function ProfilePage({ walletInfo, isConnectSteam }: { walletInfo
               {/* Info */}
               <div className="flex-1 pb-2">
                 <div className="flex flex-wrap items-center gap-3 mb-2">
-                  <h1 className="text-3xl font-bold text-white">{session.userName}</h1>
+                  <h1 className="text-3xl font-bold text-white">{session.user_name}</h1>
                   <Badge variant="info">Nível {session.level}</Badge>
                 </div>
-                <p className="text-gray-400 mb-1">@{session.userName+session.discriminator}</p>
-                <p className="text-gray-500 text-sm">Membro desde {session.createdAt.toLocaleDateString()} • Brasil</p>
+                <p className="text-gray-400 mb-1">@{session.user_name+session.discriminator}</p>
+                {/* <p className="text-gray-500 text-sm">Membro desde {session.created_at.toLocaleDateString()} • Brasil</p> */}
               </div>
 
               {/* Actions */}
@@ -131,13 +137,13 @@ export default function ProfilePage({ walletInfo, isConnectSteam }: { walletInfo
           {/* XP Progress */}
           <Card className="p-4 mb-6">
             <div className="flex items-center justify-between mb-2">
-              <span className="text-gray-400">Progresso para Nível {session.level + 1}</span>
-              <span className="text-sky-400 font-medium">{session.xp} / {session.nextLevelXp} XP</span>
+              <span className="text-gray-400">Progresso para Nível {session.nivelData.current_level + 1}</span>
+              <span className="text-sky-400 font-medium">{session.nivelData.current_xp} / {session.nextLevelXp} XP</span>
             </div>
-            <div className="h-3 w-full bg-slate-700 rounded-full overflow-hidden" role="progressbar" aria-valuenow={session.xp} aria-valuemin={0} aria-valuemax={session.nextLevelXp}>
+            <div className="h-3 w-full bg-slate-700 rounded-full overflow-hidden" role="progressbar" aria-valuenow={session.nivelData.current_xp} aria-valuemin={0} aria-valuemax={session.nextLevelXp}>
               <div
                 className="h-full min-w-0 max-w-full bg-gradient-to-r from-sky-500 to-cyan-500 rounded-full transition-all duration-300"
-                style={{ width: `${Math.min(((session.xp ?? 0) / (session.nextLevelXp ?? 1)) * 100, 100)}%` }}
+                style={{ width: `${Math.min(((session.nivelData.current_xp ?? 0) / (session.nextLevelXp ?? 1)) * 100, 100)}%` }}
               />
             </div>
           </Card>
