@@ -1,133 +1,185 @@
 'use client'
 
 import Link from 'next/link'
-import { useState } from 'react'
-// import { useAuth } from '@/lib/AuthContext'
+import { useState, useRef } from 'react'
+import Button from './ui/Button'
+import HeaderLogged from './HeaderLogged'
+import { useSession } from '@/app/dashboard/SessionProvider'
 
 export default function Header() {
-  // Estado para controlar o menu mobile
+  const session = useSession()
+  const isLoggedIn = !!session?.userId
   const [isMenuOpen, setIsMenuOpen] = useState(false)
-  
-  // Hook de autenticação
-  // const { user, isAuthenticated, logout } = useAuth()
+  const [activeDropdown, setActiveDropdown] = useState<string | null>(null)
+  const dropdownTimeoutRef = useRef<NodeJS.Timeout | null>(null)
+
+  if (isLoggedIn) {
+    return (
+      <HeaderLogged
+        userName={session.userName}
+        discriminator={session.discriminator}
+        nextLevelXp={session.nextLevelXp}
+        xp={session.xp}
+        level={session.level}
+      />
+    )
+  }
+
+  const handleMouseEnter = (label: string) => {
+    // Cancela qualquer timeout pendente
+    if (dropdownTimeoutRef.current) {
+      clearTimeout(dropdownTimeoutRef.current)
+      dropdownTimeoutRef.current = null
+    }
+    setActiveDropdown(label)
+  }
+
+  const handleMouseLeave = () => {
+    // Adiciona delay de 300ms antes de fechar
+    dropdownTimeoutRef.current = setTimeout(() => {
+      setActiveDropdown(null)
+    }, 300)
+  }
+
+  const navLinks = [
+    { href: '/games', label: 'Jogos' },
+    { href: '/how-it-works', label: 'Como Funciona' },
+    { 
+      label: 'Sobre', 
+      dropdown: [
+        { href: '/about', label: 'Quem Somos' },
+        { href: '/faq', label: 'FAQ' },
+        { href: '/terms', label: 'Termos de Uso' },
+        { href: '/privacy', label: 'Privacidade' },
+      ]
+    },
+  ]
 
   return (
-    <header className="flex items-center justify-between p-6 relative z-50">
-      {/* Logo da plataforma */}
-      <Link href="/" className="flex items-center space-x-2 hover:opacity-80 transition-opacity">
-        <div className="w-8 h-8 bg-gradient-to-br from-purple-600 via-violet-700 to-purple-900 rounded-lg shadow-lg shadow-purple-500/25"></div>
-        <span className="text-2xl font-bold bg-gradient-to-r from-purple-400 to-violet-300 bg-clip-text text-transparent">ProPhase</span>
-      </Link>
-      
-      {/* Desktop Navigation */}
-      <nav className="hidden md:flex space-x-8">
-        <Link href="/games" className="text-gray-300 hover:text-white transition-colors">
-          Jogos
-        </Link>
-        <Link href="/leagues" className="text-gray-300 hover:text-white transition-colors">
-          Ligas
-        </Link>
-        <Link href="/how-it-works" className="text-gray-300 hover:text-white transition-colors">
-          Como Funciona
-        </Link>
-        <Link href="/blog" className="text-gray-300 hover:text-white transition-colors">
-          Blog
-        </Link>
-        <Link href="/faq" className="text-gray-300 hover:text-white transition-colors">
-          FAQ
-        </Link>
-      </nav>
-
-      {/* Desktop Actions */}
-      {/* <div className="hidden md:flex items-center space-x-4">
-        <Link href="/download" className="text-gray-300 hover:text-white transition-colors">
-          Download
-        </Link>
-        {isAuthenticated ? (
-          <div className="flex items-center space-x-4">
-            <span className="text-gray-300">Olá, {user?.fullName}</span>
-            <Link href="/dashboard" className="text-gray-300 hover:text-white transition-colors">
-              Dashboard
-            </Link>
-            <button 
-              onClick={logout}
-              className="text-gray-300 hover:text-white transition-colors"
-            >
-              Sair
-            </button>
-          </div>
-        ) : (
-          <>
-            <Link href="/login" className="text-gray-300 hover:text-white transition-colors">
-              Entrar
-            </Link>
-            <Link href="/register" className="bg-gradient-to-r from-purple-500 to-pink-500 text-white px-6 py-2 rounded-full hover:from-purple-600 hover:to-pink-600 transition-all">
-              Criar Conta
-            </Link>
-          </>
-        )}
-      </div> */}
-
-      {/* Mobile Menu Button */}
-      <button
-        className="md:hidden text-white"
-        onClick={() => setIsMenuOpen(!isMenuOpen)}
-      >
-        <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
-        </svg>
-      </button>
-
-      {/* Mobile Menu */}
-      {/* {isMenuOpen && (
-        <div className="absolute top-16 left-0 right-0 bg-gray-900/95 backdrop-blur-sm border-t border-gray-800 md:hidden">
-          <nav className="flex flex-col p-6 space-y-4">
-            <Link href="/games" className="text-gray-300 hover:text-white transition-colors">
-              Jogos
-            </Link>
-            <Link href="/leagues" className="text-gray-300 hover:text-white transition-colors">
-              Ligas
-            </Link>
-            <Link href="/how-it-works" className="text-gray-300 hover:text-white transition-colors">
-              Como Funciona
-            </Link>
-            <Link href="/blog" className="text-gray-300 hover:text-white transition-colors">
-              Blog
-            </Link>
-            <Link href="/faq" className="text-gray-300 hover:text-white transition-colors">
-              FAQ
-            </Link>
-            <div className="pt-4 border-t border-gray-800">
-              <Link href="/download" className="block text-gray-300 hover:text-white transition-colors mb-4">
-                Download
-              </Link>
-              {isAuthenticated ? (
-                <>
-                  <div className="text-gray-300 mb-4">Olá, {user?.fullName}</div>
-                  <Link href="/dashboard" className="block text-gray-300 hover:text-white transition-colors mb-4">
-                    Dashboard
-                  </Link>
-                  <button 
-                    onClick={logout}
-                    className="block w-full text-gray-300 hover:text-white transition-colors text-center"
-                  >
-                    Sair
-                  </button>
-                </>
-              ) : (
-                <>
-                  <Link href="/login" className="block text-gray-300 hover:text-white transition-colors mb-4">
-                    Entrar
-                  </Link>
-                  <Link href="/register" className="block bg-gradient-to-r from-purple-500 to-pink-500 text-white px-6 py-2 rounded-full hover:from-purple-600 hover:to-pink-600 transition-all text-center">
-                    Criar Conta
-                  </Link>
-                </>
-              )}
+    <header className="sticky top-0 z-50 bg-slate-950/90 backdrop-blur-md border-b border-slate-800/60">
+      <div className="container mx-auto px-6">
+        <div className="flex items-center justify-between h-16">
+          {/* Logo */}
+          <Link href="/" className="flex items-center space-x-3 group">
+            <div className="w-10 h-10 bg-gradient-to-br from-sky-500 via-cyan-500 to-blue-600 rounded-lg flex items-center justify-center shadow-lg shadow-sky-500/25 group-hover:shadow-sky-500/40 transition-all">
+              <span className="text-white font-bold text-lg">F</span>
             </div>
+            <span className="text-xl font-bold bg-gradient-to-r from-sky-400 to-cyan-300 bg-clip-text text-transparent">
+              ForFeit
+            </span>
+          </Link>
+          
+          {/* Desktop Navigation */}
+          <nav className="hidden md:flex items-center space-x-1">
+            {navLinks.map((link, index) => (
+              'dropdown' in link ? (
+                <div 
+                  key={index} 
+                  className="relative"
+                  onMouseEnter={() => handleMouseEnter(link.label)}
+                  onMouseLeave={handleMouseLeave}
+                >
+                  <button className="px-4 py-2 text-gray-300 hover:text-white rounded-lg hover:bg-gray-800/50 transition-colors flex items-center gap-1">
+                    {link.label}
+                    <svg className={`w-4 h-4 transition-transform ${activeDropdown === link.label ? 'rotate-180' : ''}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+                    </svg>
+                  </button>
+                  
+                  {activeDropdown === link.label && 'dropdown' in link && link.dropdown && (
+                    <div className="absolute top-full left-0 mt-1 w-48 bg-slate-800 rounded-xl shadow-xl border border-slate-700 overflow-hidden">
+                      {link.dropdown.map((item) => (
+                        <Link
+                          key={item.href}
+                          href={item.href}
+                          className="block px-4 py-3 text-gray-300 hover:text-white hover:bg-slate-700/50 transition-colors"
+                        >
+                          {item.label}
+                        </Link>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              ) : (
+                <Link 
+                  key={link.href}
+                  href={link.href} 
+                  className="px-4 py-2 text-gray-300 hover:text-white rounded-lg hover:bg-gray-800/50 transition-colors"
+                >
+                  {link.label}
+                </Link>
+              )
+            ))}
           </nav>
+
+          {/* Desktop Actions */}
+          <div className="hidden md:flex items-center space-x-4">
+            <Link href="/auth/signin">
+              <Button variant="ghost" size="sm">Entrar</Button>
+            </Link>
+            <Link href="/auth/signup">
+              <Button variant="primary" size="sm">Criar Conta</Button>
+            </Link>
+          </div>
+
+          {/* Mobile Menu Button */}
+          <button
+            className="md:hidden text-gray-300 hover:text-white transition-colors"
+            onClick={() => setIsMenuOpen(!isMenuOpen)}
+            aria-label="Toggle menu"
+          >
+            <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              {isMenuOpen ? (
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+              ) : (
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
+              )}
+            </svg>
+          </button>
         </div>
-      )} */}
+
+        {/* Mobile Menu */}
+        {isMenuOpen && (
+          <div className="md:hidden py-4 border-t border-gray-800/50">
+            <nav className="flex flex-col space-y-1">
+              {navLinks.map((link, index) => (
+                'dropdown' in link && link.dropdown ? (
+                  <div key={index} className="space-y-1">
+                    <p className="px-4 py-2 text-gray-500 text-sm font-medium">{link.label}</p>
+                    {link.dropdown.map((item) => (
+                      <Link
+                        key={item.href}
+                        href={item.href}
+                        className="block px-6 py-2 text-gray-300 hover:text-white hover:bg-gray-800/50 rounded-lg transition-colors"
+                        onClick={() => setIsMenuOpen(false)}
+                      >
+                        {item.label}
+                      </Link>
+                    ))}
+                  </div>
+                ) : (
+                  <Link 
+                    key={link.href}
+                    href={link.href} 
+                    className="px-4 py-2 text-gray-300 hover:text-white rounded-lg hover:bg-gray-800/50 transition-colors"
+                    onClick={() => setIsMenuOpen(false)}
+                  >
+                    {link.label}
+                  </Link>
+                )
+              ))}
+              <div className="pt-4 border-t border-gray-800/50 space-y-2">
+                <Link href="/auth/signin" onClick={() => setIsMenuOpen(false)}>
+                  <Button variant="ghost" size="sm" className="w-full">Entrar</Button>
+                </Link>
+                <Link href="/auth/signup" onClick={() => setIsMenuOpen(false)}>
+                  <Button variant="primary" size="sm" className="w-full">Criar Conta</Button>
+                </Link>
+              </div>
+            </nav>
+          </div>
+        )}
+      </div>
     </header>
   )
 }

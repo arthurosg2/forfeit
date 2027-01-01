@@ -9,73 +9,130 @@ datasource db {
 }
 
 model Users {
-  id                    Int      @id @unique(map: "Id_UNIQUE") @default(autoincrement())
-  email                 String   @unique(map: "email_UNIQUE") @db.VarChar(45)
-  password              String   @db.VarChar(256)
-  userName              String   @db.VarChar(45)
-  fullName              String   @db.VarChar(100)
-  age                   Int
-  cpf                   String   @unique(map: "cpf_UNIQUE") @db.VarChar(20)
-  phone                 String   @db.VarChar(20)
-  createdAt             DateTime @default(now())
-  isVerified            Boolean  @default(false)
-  isBanned              Boolean  @default(false)
-  sessions              UserSessions[]
-  steamConnection       SteamConnections[]
-  emailVerifications    UsersEmailVerifications[]
-  passwordChanges       UsersPasswordChange[] 
-  wallet                UsersWallet?
+  id                 Int      @id @unique(map: "Id_UNIQUE") @default(autoincrement())
+  email              String    @unique(map: "email_UNIQUE") @db.VarChar(45)
+  password           String    @db.VarChar(256)
+  userName           String    @db.VarChar(45)
+  discriminator      String    @db.Char(5)
+  fullName           String    @db.VarChar(100)
+  xp      Int      @default(0)    // XP acumulada
+  level Int      @default(1)    // Nível atual
+  biografia                String?    @db.VarChar(255)
+  age                Int
+  cpf                String    @unique(map: "cpf_UNIQUE") @db.VarChar(20)
+  phone              String    @db.VarChar(20)
+  createdAt          DateTime  @default(now())
+  isVerified         Boolean   @default(false)
+  isBanned           Boolean   @default(false)
+  UserSessions           UserSessions[]
+  SteamConnections    SteamConnections[]
+  UsersEmailVerifications UsersEmailVerifications[]
+  UsersPasswordChange    UsersPasswordChange[]
+  oAuthExe           OAuthExe []
+  levelLogs    LevelLog[]
+  achievements Achievement[]
+  UsersWallet             UsersWallet?
+  Deduce           Decuces[]
+  @@unique([userName, discriminator])
 }
 
 model UsersEmailVerifications {
-  verificationId             BigInt    @id @default(autoincrement())
-  userId        Int
-  token         String        @unique @db.VarChar(255)
-  expiresAt     DateTime
-  usedAt        DateTime?
-  createdAt     DateTime      @default(now())
-  user          Users         @relation(fields: [userId], references: [id])
+  id Int    @id @default(autoincrement())
+  userId         Int
+  token          String    @unique @db.VarChar(255)
+  expiresAt      DateTime
+  usedAt         DateTime?
+  createdAt      DateTime  @default(now())
+  user           Users     @relation(fields: [userId], references: [id])
 }
 
 model UsersPasswordChange {
-  ChangeId          BigInt   @id @default(autoincrement())
-  userId      Int
-  token       String   @unique @db.VarChar(255) // hash SHA-256
-  expiresAt   DateTime
-  usedAt      DateTime?
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
-  user        Users    @relation(fields: [userId], references: [id])
+  id  Int    @id @default(autoincrement())
+  userId    Int
+  token     String    @unique @db.VarChar(255) // hash SHA-256
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  user      Users     @relation(fields: [userId], references: [id])
 }
 
 model UsersWallet {
-  id   BigInt   @id @default(autoincrement())
-  userId     Int      @unique
-  balance    Decimal  @db.Decimal(18, 2) @default(0.00)
-  currency   String   @db.VarChar(10)
-  createdAt  DateTime @default(now())
-  updatedAt  DateTime
-  version    Int      @default(1)
-  is_locked  Boolean  @default(false)
+  id        Int   @id @default(autoincrement())
+  userId    Int      @unique
+  balance   Decimal  @default(0.00) @db.Decimal(18, 2)
+  currency  String   @db.VarChar(10)
+  createdAt DateTime @default(now())
+  updatedAt DateTime
+  version   Int      @default(1)
+  is_locked Boolean  @default(false)
 
-  user          Users                @relation(fields: [userId], references: [id], onDelete: Cascade)
-  deposits      WalletDeposit[]
-  withdrawals   WalletWithdrawal[]
-  transactions  WalletTransaction[]
+  user         Users               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  deposits     WalletDeposit[]
+  withdrawals  WalletWithdrawal[]
+  transactions WalletTransactions[]
+}
+
+model Levels {
+  id          Int      @id @default(autoincrement())
+  xpRequired  Int
+  reward      String?  @db.VarChar(255)
+  badge       String?  @db.VarChar(100)
+  color       String?  @db.VarChar(20)
+  description String?  @db.VarChar(255)
+  unlocks     String?  @db.VarChar(255)
+  type        String?  @db.VarChar(50)   // Tipo do nível (ex: Beginner, Expert, Legendary)
+  createdAt   DateTime @default(now())
+}
+
+model LevelLog {
+  id         Int      @id @default(autoincrement())
+  userId     Int
+  xpAmount   Int      
+  reason     LevelReason
+  entityId   Int @unique
+  entityType  String  @db.VarChar(100)
+  createdAt  DateTime @default(now())
+
+  user       Users    @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model Achievement {
+  id          String   @id @default(cuid())
+  userId      Int
+  name        String
+  description String
+  icon        String
+  unlocked    Boolean  @default(false)
+  progress    Int?     // percentual 0-100
+  unlockedAt  DateTime?
+
+  user         Users               @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+enum LevelReason{
+  deposit
+  withdrawal
+  bet_placed
+  bet_debit
+  bet_win
+  bonus
+  adjustment
 }
 
 model WalletDeposit {
-  id              BigInt   @id @default(autoincrement())
-  walletId        BigInt
-  amount          Decimal  @db.Decimal(18, 2)
-  status          DepositStatus @default(pending)
-  provider        String?  @db.VarChar(50)
-  transactionCode String?  @db.VarChar(100)
-  metadata        Json?
-  createdAt       DateTime @default(now())
-  updatedAt       DateTime @updatedAt
+  id                    Int        @id @default(autoincrement())
+  walletId              Int
+  amount                Decimal       @db.Decimal(18, 2)
+  status                DepositStatus @default(pending)
+  provider              String?       @db.VarChar(50)
+  transactionCode       String?       @db.VarChar(100)
+  DepositIdempotencyKey String?       @unique
+  metadata              Json?
+  createdAt             DateTime      @default(now())
+  updatedAt             DateTime      @updatedAt
 
-  wallet          UsersWallet @relation(fields: [walletId], references: [id], onDelete: Cascade)
+  wallet UsersWallet @relation(fields: [walletId], references: [id], onDelete: Cascade)
 }
 
 enum DepositStatus {
@@ -85,17 +142,18 @@ enum DepositStatus {
 }
 
 model WalletWithdrawal {
-  id              BigInt   @id @default(autoincrement())
-  walletId        BigInt
-  amount          Decimal  @db.Decimal(18, 2)
-  status          WithdrawalStatus @default(pending)
-  provider        String?  @db.VarChar(50)
-  transactionCode String?  @db.VarChar(100)
-  metadata        Json?
-  createdAt       DateTime @default(now())
-  updatedAt       DateTime @updatedAt
+  id                       Int           @id @default(autoincrement())
+  walletId                 Int
+  amount                   Decimal          @db.Decimal(18, 2)
+  status                   WithdrawalStatus @default(pending)
+  provider                 String?          @db.VarChar(50)
+  transactionCode          String?          @db.VarChar(100)
+  WithdrawalIdempotencyKey String?          @unique
+  metadata                 Json?
+  createdAt                DateTime         @default(now())
+  updatedAt                DateTime         @updatedAt
 
-  wallet          UsersWallet @relation(fields: [walletId], references: [id], onDelete: Cascade)
+  wallet UsersWallet @relation(fields: [walletId], references: [id], onDelete: Cascade)
 }
 
 enum WithdrawalStatus {
@@ -105,65 +163,260 @@ enum WithdrawalStatus {
   completed
 }
 
-model WalletTransaction {
-  id            BigInt             @id @default(autoincrement())
-  walletId      BigInt
-  type          TransactionType
-  amount        Decimal            @db.Decimal(18, 2)
-  balanceBefore Decimal            @db.Decimal(18, 2)
-  balanceAfter  Decimal            @db.Decimal(18, 2)
-  referenceId   BigInt?
-  referenceType String?            @db.VarChar(50)
+model WalletTransactions {
+  id            Int          @id @default(autoincrement())
+  walletId      Int          
+  reason          TransactionReason
+  amount        Decimal         @db.Decimal(18, 2)
+  balanceBefore Decimal         @db.Decimal(18, 2)
+  balanceAfter  Decimal         @db.Decimal(18, 2)
+  entityId      Int
+  entityType    String         @db.VarChar(50)
   metadata      Json?
-  createdAt     DateTime           @default(now())
+  description   String?
+  createdAt     DateTime        @default(now())
 
-  wallet        UsersWallet        @relation(fields: [walletId], references: [id], onDelete: Cascade)
+  wallet UsersWallet @relation(fields: [walletId], references: [id], onDelete: Cascade)
+
+  // Um registro por entidade (ex.: um saque, uma aposta); entityId pode repetir entre tipos.
+  @@unique([walletId, entityType, entityId])
 }
 
-enum TransactionType {
+enum TransactionReason {
   deposit
   withdrawal
+  bet_placed
   bet_debit
-  bet_win
+  bet_won
   bonus
   adjustment
 }
 
 model SteamConnections {
-  id                    String   @id
-  personaName           String
-  realName              String
-  profileUrl            String
-  avatarSmall           String
-  avatarMedium          String
-  avatarFull            String
-  openId                String   @unique
-  timeLastLogoff        Int
-  timeCreated           Int
-  userId                Int
-  isBanned              Boolean  @default(false)
-  user                  Users    @relation(fields: [userId], references: [id])
-  bansAccount           SteamBansAccount?
+  id             Int             @id @default(autoincrement())
+  steamId        String          @unique
+  personaName    String          
+  realName       String
+  profileUrl     String
+  avatarSmall    String
+  avatarMedium   String
+  avatarFull     String
+  openId         String          @unique
+  timeLastLogoff Int
+  timeCreated    Int
+  userId         Int             @unique
+  isBanned       Boolean         @default(false)
+  user           Users           @relation(fields: [userId], references: [id])
 
+  csShareCode    String?          @db.VarChar(34)
+  authenticationCode String?          @db.VarChar(34)
+
+  bansAccounts   SteamBansAccount[]
 }
 
 model SteamBansAccount {
-  id                    Int     @id
-  steamId               String   @unique
-  communityBanned       Boolean
-  vacBanned             Boolean
-  numberOfVACBans       Int
-  daysSinceLastBan      Int
-  numberOfGameBans      Int
-  economyBan            String
-  Connection            SteamConnections    @relation(fields: [steamId], references: [id])
+  id               Int             @id @default(autoincrement())
+  steamId          String          @unique
+  communityBanned  Boolean
+  vacBanned        Boolean
+  numberOfVACBans  Int
+  daysSinceLastBan Int
+  numberOfGameBans Int
+  economyBan       String
+  createdAt        DateTime        @default(now()) // <-- Adicionado
+  Connection       SteamConnections @relation(fields: [steamId], references: [steamId])
 }
 
 model UserSessions {
-  sessionId        String   @id @default(uuid())
-  userId           Int
-  createdAt        DateTime @default(now())
-  expiresAt        DateTime
-  user             Users    @relation(fields: [userId], references: [id])
+  id String   @id @default(uuid())
+  userId    Int
+  refreshToken  String    @unique @db.VarChar(255)
+  revokedAt     DateTime?
+
+  secChUaPlatform String
+  userAgent String
+  acceptLanguage String
+  ip String
+
+  createdAt DateTime @default(now())
+  expiresAt DateTime 
+  user      Users    @relation(fields: [userId], references: [id])
 }
 
+model Decuces {
+  id         Int    @id @default(autoincrement())
+  userId     Int
+  matchHistoryId    Int?   @unique 
+  gamesOddsId Int   
+  amount     Decimal   @db.Decimal(18, 2)
+  odd       Decimal   @db.Decimal(6, 2)
+  status     Deducetatus @default(waiting)
+  payout     Decimal  @db.Decimal(18, 2)
+
+  // Pagamento
+  payoutStatus          BetPayoutStatus @default(waiting)
+  payoutAt              DateTime?
+  paymentIdempotencyKey String?         @unique
+
+  // Relacionamentos
+  user       Users     @relation(fields: [userId], references: [id])
+  match     MatchHistory?    @relation(fields: [matchHistoryId], references: [id])
+  gamesOdds  GamesOdds         @relation(fields: [gamesOddsId], references: [id])
+
+  // Auditoria
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+  resolvedAt     DateTime?
+  resolvedReason String?
+
+  // Concorrência
+  version Int @default(1)
+  is_locked Boolean  @default(false)
+}
+
+enum Deducetatus {
+  waiting
+  won
+  lost
+  cancelled
+}
+
+enum BetPayoutStatus {
+  not_paid
+  paid
+  failed
+  waiting
+  pending
+}
+
+model GamesOdds {
+  id          Int      @id @default(autoincrement())
+  game        GameType
+  type        String 
+  typeIdentifier         OddType  // tipo do evento (win, kills, etc)
+  odd        Decimal  @db.Decimal(6, 2)
+  description String?  // descrição do evento/odd
+  params_json Json?    // parâmetros extras (ex: thresholds, limites)
+  difficulty   difficultyType
+
+  createdAt   DateTime @default(now())
+
+  isActive    Boolean  
+
+  Deduce Decuces[]
+}
+
+enum difficultyType{
+  Facil
+  Medio
+  Dificil
+  Impossivel
+}
+
+enum GameType {
+  CounterStrike2
+  LeagueOfLegends
+  Valorant
+  Dota2
+  Fortnite
+  PUBG
+  Overwatch
+  Apex
+  // Adicione outros jogos conforme necessário
+}
+
+
+enum OddType {
+  match_win
+  kills_over
+  deaths_under
+  kd_over
+  rounds
+  mvp
+  ace
+  headshot
+  eco_win
+  pistol_round
+  team_wipe
+  most_kills
+  least_deaths
+  multi_kill_round
+  first_blood
+  first_tower
+  baron_kill
+  dragon_kill
+  player_kills_over
+  player_deaths_under
+  pentakill
+  assist_over
+  turret_destroyed
+  spike_plant
+  clutch
+}
+
+model MatchHistory {
+  id        Int      @id @default(autoincrement())
+  matchUuid String?     @unique @default(uuid())
+  jsonData   Json
+  createdAt DateTime    @default(now())
+  results   MatchResult?
+  bet       Decuces?
+}
+
+model MatchResult {
+  id            Int      @id @default(autoincrement())
+  matchHistoryId Int     @unique
+  result        MatchOutcome
+  kills         Int?
+  deaths        Int?
+  kdRatio       Float?
+  scoreTeam     Int?
+  scoreEnemy    Int?
+  processedAt   DateTime    @default(now())
+  matchHistory  MatchHistory @relation(fields: [matchHistoryId], references: [id])
+}
+
+enum MatchOutcome {
+  win
+  loss
+  draw
+}
+
+model OAuthExe {
+  id                   Int @id @default(autoincrement())
+  userId               Int?
+  code                 String  @unique @default(uuid())
+  clientId             String
+  redirectUri           String
+  codeVerifierChallenge    String    @unique
+  codeVerifierMethod  String   @default("S256")
+
+  status               String   @default("cookie") // novo campo
+
+  createdAt            DateTime @default(now())
+  updatedAt            DateTime @updatedAt
+  expiresAt            DateTime
+
+  OAuthExeAccessToken  OAuthExeAccessToken[]
+  user           Users?           @relation(fields: [userId], references: [id])
+}
+
+enum OAuthExeStatus {
+  cookie
+  pending
+  used
+  expired
+  error
+}
+
+model OAuthExeAccessToken {
+  id           Int   @id @default(autoincrement())
+  oAuthExeId   Int     @unique
+  token        String   @unique @default(uuid())
+  clientId     String
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  expiresAt    DateTime
+
+  oAuthExe    OAuthExe  @relation(fields: [oAuthExeId], references: [id])
+}

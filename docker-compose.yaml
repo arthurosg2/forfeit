@@ -3,29 +3,37 @@ services:
     build:
       context: .
       dockerfile: ./.docker/plataform/dockerFile
-    container_name: forfeit_webpla_next.js
+    container_name: forfeit_webpla_next
+    restart: unless-stopped
     ports:
       - "3000:3000"
-    volumes:
-      - .:/forfeit_webpla_next.js
     env_file:
       - .env
+    environment:
+      CHOKIDAR_USEPOLLING: 1
+    volumes:
+    - .:/home/node/forfeit_webpla_next
     depends_on:
       mysql:
         condition: service_healthy
     command: >
-      sh -c "npm install &&
+      sh -c "npm install && 
+             npx prisma generate &&
              npx prisma db push --force-reset &&
-             npm run dev"
+             node .docker/mysql/init/seed.js &&
+             if [ \"$HOST_OS\" = 'linux' ]; then
+               npm run dev -- --hostname 0.0.0.0;
+             else
+               nodemon --watch . --ext js,ts,tsx --exec 'npm run dev -- --hostname 0.0.0.0';
+             fi"
     networks:
       - forfeit-network
-
   mysql:
     build:
       context: .
       dockerfile: ./.docker/mysql/dockerFile
-    container_name: forfeit-mysql
-    restart: always
+    container_name: forfeit_webpla_mysql
+    restart: unless-stopped
     ports:
       - "3306:3306"
     environment:
@@ -39,7 +47,8 @@ services:
       test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
       interval: 5s
       retries: 10
-      timeout: 3s
+      timeout: 5s
+      start_period: 15s
 
 networks:
   forfeit-network:

@@ -2,11 +2,13 @@ import { PrismaClient } from '@/generated/prisma/client';
 
 const prisma = new PrismaClient();
 
-export async function saveSteamConnection(sessionId: string, openId: string, dataSummaries: any, bansData: any) {
+export async function saveSteamConnection(sessionId: number, openId: string, dataSummaries: any, bansData: any) {
   try {
-    const session = await prisma.userSessions.findUnique({
-      where: { sessionId }
-    });
+    //review this here later
+    // const session = await prisma.userSessions.findUnique({
+    //   where: { sessionId }
+    // })
+    //--------------------//
 
     await prisma.steamConnections.create({
       data: {
@@ -20,8 +22,8 @@ export async function saveSteamConnection(sessionId: string, openId: string, dat
         openId: openId,
         timeLastLogoff: dataSummaries.response.players[0].lastlogoff ?? 0,
         timeCreated: dataSummaries.response.players[0].timecreated ?? 0,
-        userId: session!.userId,
-        isActive: true
+        userId: sessionId,
+        isBanned: false
       }
     });
 
@@ -33,9 +35,8 @@ export async function saveSteamConnection(sessionId: string, openId: string, dat
         numberOfVACBans: bansData.players[0].NumberOfVACBans,
         daysSinceLastBan: bansData.players[0].DaysSinceLastBan,
         numberOfGameBans: bansData.players[0].NumberOfGameBans,
-        economyBan: bansData.players[0].EconomyBan,
-        isBanned: bansData.players[0].VACBanned || bansData.players[0].CommunityBanned,
-      }
+        economyBan: bansData.players[0].EconomyBan
+        }
     });
 
     return;

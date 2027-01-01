@@ -16,10 +16,13 @@ export interface UserRegister{
 }
 
 export type SessionPayload = {
-  sessionId: string
-  userId: number
-  email?: string;
-  expiresAt: Date
-  iat?: number
-  exp?: number
+    session_id: string;
+    user_id: number;
+    email: string;
+    full_name: string;
+    user_name: string;
+    discriminator: string;
+    bio: string;
+    is_verified: boolean;
+    is_banned: boolean;
 }

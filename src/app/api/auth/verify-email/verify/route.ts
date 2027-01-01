@@ -1,0 +1,31 @@
+import crypto from "crypto";
+import { NextRequest, NextResponse } from "next/server";
+import { recoverTokenCVE } from "@/lib/dataAccessLayer";
+import { updateVerifyAndTokenCVE, createSessionWithoutPassword } from '@/lib/dataAccessLayer';
+
+export async function GET(req: NextRequest) {
+  try {
+    const URL = req.nextUrl;
+    const token = URL.searchParams.get('token');
+    
+    if (!token) {
+      return NextResponse.redirect(`${process.env.BASE_URL}/auth/signin?error=token_missing`, { status: 303 });
+    }
+    
+    const tokenHashed = crypto.createHash("sha256").update(token).digest("hex");
+
+    const dataTokenCVE = await recoverTokenCVE(tokenHashed);
+    console.log('Data Token CVE:', dataTokenCVE);
+
+    if (!await updateVerifyAndTokenCVE(dataTokenCVE)) {
+      return NextResponse.json({ error: 'Failed to verify email.' }, { status: 500 });
+    }
+    console.log('Email verified successfully for user ID:', dataTokenCVE.userId);
+    
+    // Redireciona para o dashboard já autenticado
+    return NextResponse.redirect(`${process.env.BASE_URL}/dashboard`, { status: 303 });
+  } catch (error) {
+    console.log('Error in GET /api/auth/verifyEmail/verify:', error);
+    return NextResponse.redirect(`${process.env.BASE_URL}/auth/signin?error=verification_failed`, { status: 303 });
+  }
+}

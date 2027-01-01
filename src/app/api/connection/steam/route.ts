@@ -1,15 +1,13 @@
-import { PrismaClient } from '@/generated/prisma/client';
 import { NextRequest, NextResponse } from 'next/server';
 import { saveSteamConnection } from './model/db';
-
-const prisma = new PrismaClient();
+import { decrypt } from '@/lib/session';
 
 export async function GET(req: NextRequest) {
     try{
-        const url = new URL(req.url);
+        const url = req.nextUrl;
         const openId = url.searchParams.get('openid.claimed_id');
         const steamId = openId!.split('/').pop();
-        const sessionId = req.cookies.get('sessionId')!.value;
+        const sessionId = req.cookies.get('session_id')?.value;
 
         const getSteamPlayerSummariesUrl = `https://api.steampowered.com/ISteamUser/GetPlayerSummaries/v0002/?key=${process.env.STEAM_WEB_API_KEY}&steamids=${steamId}`
         const getSteamPlayerBansUrl = `https://api.steampowered.com/ISteamUser/GetPlayerBans/v1/?key=${process.env.STEAM_WEB_API_KEY}&steamids=${steamId}`
@@ -23,11 +21,15 @@ export async function GET(req: NextRequest) {
         console.log('Steam OpenID:', openId);
         console.log('Session ID:', sessionId);
         
+        if (!sessionId) {
+            return NextResponse.redirect(`${process.env.BASE_URL}/auth/signin`);
+        }
+        
+        const decryptedSession = await decrypt(sessionId);
+        
+        await saveSteamConnection(decryptedSession!.user_id, openId!, dataSummaries!, dataBans!);
 
-
-        await saveSteamConnection(sessionId!, openId!, dataSummaries!, dataBans!);
-
-        return NextResponse.redirect(`${req.nextUrl.origin}/dashboard`);
+        return NextResponse.redirect(`${process.env.BASE_URL}/dashboard`);
 
     } catch (error) {
     console.error('Error connecting Steam account:', error);
